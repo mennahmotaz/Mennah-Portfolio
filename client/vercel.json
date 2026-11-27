@@ -4,9 +4,6 @@
       "source": "/api/:path*",
       "destination": "https://mennahmoataz.vercel.app/api/:path*"
     },
-    {
-      "source": "/admin/:path*",
-      "destination": "/index.html"
-    }
+    { "source": "/admin/:path*", "destination": "/index.html" }
   ]
 }
