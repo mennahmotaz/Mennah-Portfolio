@@ -5,6 +5,7 @@ import cookieParser from "cookie-parser";
 import rateLimit from "express-rate-limit";
 import mongoose from "mongoose";
 
+import { connectDatabase } from "./config/database.js";
 import { env } from "./config/env.js";
 
 import authRoutes from "./routes/auth.routes.js";
@@ -74,6 +75,19 @@ const apiLimiter = rateLimit({
 });
 
 app.use("/api", apiLimiter);
+
+app.use(["/api/health", "/api/auth", "/api/admin", "/api/portfolio"], async (req, res, next) => {
+  try {
+    await connectDatabase();
+  } catch {
+    return res.status(503).json({
+      success: false,
+      database: "disconnected",
+      message: "Database unavailable",
+    });
+  }
+  next();
+});
 
 /* =========================================
    HEALTH CHECK
