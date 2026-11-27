@@ -1,0 +1,112 @@
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import Intro from "./sections/Intro";
+import Header from "./sections/Header";
+import Hero from "./sections/Hero";
+import About from "./sections/About";
+import Portfolio from "./sections/Portfolio";
+import Films from "./sections/Films";
+import Process from "./sections/Process";
+import Footer from "./sections/Footer";
+import useStudioMotion from "./useStudioMotion";
+import "./editorial.css";
+
+function reducedMotion() {
+  return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+function introAlreadySeen() {
+  try { return sessionStorage.getItem("ep-intro") === "1"; } catch { return false; }
+}
+
+export default function Homepage({ content, preview = false }) {
+  const { editorial: edit, appearance, sections, profile, contact, about } = content;
+  const id = (key) => (preview ? "preview-" + key : key);
+  const visible = (key) => sections?.[key] !== false;
+  const pageRef = useRef(null);
+  const [intro, setIntro] = useState(() => !preview && !reducedMotion() && !introAlreadySeen());
+  useStudioMotion(pageRef, preview);
+  const showHeader = visible("header");
+
+  useLayoutEffect(() => {
+    const page = pageRef.current;
+    const header = page.querySelector(".ep-header");
+    if (!header) {
+      page.style.setProperty("--nav-height", "0px");
+      return;
+    }
+    const measure = () => page.style.setProperty("--nav-height", header.offsetHeight + "px");
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, [showHeader]);
+
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) return;
+    const page = pageRef.current;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("ep-arrived");
+            observer.unobserve(entry.target);
+          }
+        }
+      },
+      { root: preview ? page.closest(".menna-iphone-scroll") : null, threshold: 0.12 },
+    );
+    page
+      .querySelectorAll(".ep-lead, .ep-portrait, .ep-services, .ep-collection, .ep-film-grid, .ep-strip, .ep-skills, .ep-footer-main, .ep-footer-bottom, .ep-leaf, .ep-sun")
+      .forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, [sections, preview]);
+
+  function navigatePreview(event) {
+    const link = event.target.closest("a[href^='#preview-']");
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const page = pageRef.current;
+    const target = document.getElementById(link.hash.slice(1));
+    const screen = page.closest(".menna-iphone-scroll");
+    if (!target || !screen) return;
+    event.preventDefault();
+    const offset = page.querySelector(".ep-header")?.offsetHeight || 0;
+    screen.scrollTo({ top: screen.scrollTop + target.getBoundingClientRect().top - screen.getBoundingClientRect().top - offset });
+  }
+
+  const style = Object.fromEntries(Object.entries(appearance).map(([key, value]) => ["--" + key, value]));
+  return (
+    <div className="ep-shell" id={id("top")} style={style}>
+      <div
+        className={"ep-page" + (intro ? " ep-hold" : "") + (preview ? " ep-is-preview" : "")}
+        ref={pageRef}
+        onClick={preview ? navigatePreview : undefined}
+      >
+        {intro && <Intro mark={edit.mark} onDone={() => setIntro(false)} />}
+        {showHeader && <Header {...{ edit, visible, contact, id, preview }} />}
+        <div className="ep-mast">
+          {visible("hero") && <Hero {...{ profile, edit, id }} showWork={visible("projects")} />}
+        </div>
+        {visible("about") && <About id={id("about")} {...{ about, edit }} />}
+        {visible("projects") && <Portfolio id={id("projects")} items={content.projects} edit={edit} />}
+        {visible("films") && <Films id={id("films")} items={content.films} edit={edit} />}
+        {["process", "skills", "experience"].some(visible) && (
+          <Process id={id("process")} {...{ content, edit, visible }} />
+        )}
+        {visible("contact") && <Footer id={id("contact")} {...{ contact, edit }} />}
+        {!preview && (
+          <>
+            <button
+              type="button"
+              className="ep-top"
+              aria-label={edit.backToTop}
+              title={edit.backToTop}
+              onClick={() => window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" })}
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6" /></svg>
+            </button>
+            <div className="ep-cursor" aria-hidden="true"><b /></div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

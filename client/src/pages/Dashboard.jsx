@@ -1,0 +1,237 @@
+import { useEffect, useState } from "react";
+
+import Sidebar from "../components/dashboard/Sidebar";
+import Topbar from "../components/dashboard/Topbar";
+import Editor from "../components/dashboard/Editor";
+import MobilePreview from "../components/dashboard/MobilePreview";
+import MediaLibrary from "../components/dashboard/MediaLibrary";
+import { portfolioAPI } from "../services/api";
+
+export default function Dashboard({ admin, onLogout }) {
+  const [content, setContent] = useState(null);
+
+  const [editorLayout, setEditorLayout] = useState(null);
+  const [activeTab, setActiveTab] = useState("overview");
+
+  const [draftVersion, setDraftVersion] = useState(0);
+  const [publishedVersion, setPublishedVersion] = useState(0);
+
+  const [savedSnapshot, setSavedSnapshot] = useState(null);
+
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    let mounted = true;
+
+    const loadDraft = async () => {
+      try {
+        const result = await portfolioAPI.getDraft();
+
+        if (!mounted) return;
+
+        setContent(result.draft);
+        setEditorLayout(result.editorLayout);
+        setDraftVersion(result.draftVersion);
+        setPublishedVersion(result.publishedVersion);
+
+        setSavedSnapshot(JSON.stringify(result.draft));
+      } catch (err) {
+        if (mounted) {
+          setError(err.message || "Unable to load portfolio");
+        }
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    };
+
+    loadDraft();
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const dirty =
+    content !== null &&
+    savedSnapshot !== null &&
+    JSON.stringify(content) !== savedSnapshot;
+
+  const hasContent = Boolean(
+    content?.profile?.name?.trim() ||
+    content?.profile?.role?.trim() ||
+    content?.profile?.introduction?.trim() ||
+    content?.about?.heading?.trim() ||
+    content?.about?.description?.trim() ||
+    content?.projects?.length ||
+    content?.films?.length ||
+    content?.process?.length ||
+    content?.experience?.length ||
+    content?.skills?.length ||
+    content?.contact?.email?.trim() ||
+    (content?.editorial && (draftVersion > 0 || dirty)),
+  );
+
+  const handleSave = async () => {
+    if (!content || !dirty || saving) return null;
+
+    setSaving(true);
+    setError("");
+    setNotice("");
+
+    try {
+      const result = await portfolioAPI.saveDraft(draftVersion, content);
+
+      setDraftVersion(result.draftVersion);
+
+      setSavedSnapshot(JSON.stringify(content));
+
+      setNotice(
+        result.revisionRecorded
+          ? "Draft saved and revision recorded."
+          : "Draft saved, but revision recording needs attention.",
+      );
+
+      return result.draftVersion;
+    } catch (err) {
+      setError(err.message || "Unable to save draft");
+      return null;
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handlePublish = async () => {
+    if (!content || !hasContent || publishing || saving) return;
+
+    setPublishing(true);
+    setError("");
+    setNotice("");
+
+    try {
+      let versionToPublish = draftVersion;
+
+      if (dirty) {
+        const savedVersion = await handleSave();
+
+        if (savedVersion === null) {
+          return;
+        }
+
+        versionToPublish = savedVersion;
+      }
+
+      const result = await portfolioAPI.publish(versionToPublish);
+
+      setPublishedVersion(result.publishedVersion);
+
+      setNotice("Your portfolio has been published successfully.");
+    } catch (err) {
+      setError(err.message || "Unable to publish portfolio");
+    } finally {
+      setPublishing(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    await onLogout();
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#E8D7C5]">
+        <p className="text-[#24251D] text-sm">Loading Portfolio Studio...</p>
+      </div>
+    );
+  }
+
+  if (!content) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#E8D7C5] p-5">
+        <div className="bg-white p-8 rounded-2xl max-w-md w-full">
+          <h2 className="font-semibold text-xl">Unable to load portfolio</h2>
+
+          <p className="text-sm text-red-600 mt-3">{error}</p>
+
+          <button
+            onClick={() => window.location.reload()}
+            className="mt-5 bg-[#24251D] text-white rounded-xl px-5 py-3 text-sm"
+          >
+            Retry
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen lg:grid lg:grid-cols-[245px_minmax(0,1fr)] bg-[#F3F0E9]">
+      <Sidebar admin={admin} activeTab={activeTab} onSelect={setActiveTab} />
+
+      <div className="min-w-0 flex flex-col">
+        <Topbar
+          activeTab={activeTab}
+          dirty={dirty}
+          saving={saving}
+          publishing={publishing}
+          onSave={handleSave}
+          onPublish={handlePublish}
+          onLogout={handleLogout}
+          canPublish={hasContent}
+        />
+
+        <div className="px-5 md:px-8 py-5 flex flex-wrap gap-3 items-center justify-between border-b border-[#24251D]/5">
+          <div className="flex gap-5 text-xs text-[#737660]">
+            <span>Draft v{draftVersion}</span>
+
+            <span>Published v{publishedVersion}</span>
+          </div>
+
+          <span
+            className={`text-xs ${dirty ? "text-amber-700" : "text-green-700"}`}
+          >
+            {dirty ? "● Unsaved changes" : "● Up to date"}
+          </span>
+        </div>
+
+        {error && (
+          <div className="mx-5 md:mx-8 mt-5 rounded-xl bg-red-50 border border-red-200 text-red-700 px-4 py-3 text-sm">
+            {error}
+          </div>
+        )}
+
+        {notice && (
+          <div className="mx-5 md:mx-8 mt-5 rounded-xl bg-green-50 border border-green-200 text-green-800 px-4 py-3 text-sm">
+            {notice}
+          </div>
+        )}
+
+        <main className="p-5 md:p-8">
+          {activeTab === "media" ? (
+            <MediaLibrary />
+          ) : (
+            <div className="grid grid-cols-1 2xl:grid-cols-[minmax(0,1fr)_380px] gap-8 items-start">
+              <section className="min-w-0">
+                <Editor
+                  layout={editorLayout}
+                  onLayoutChange={setEditorLayout}
+                  activeTab={activeTab}
+                  content={content}
+                  onChange={setContent}
+                />
+              </section>
+
+              <aside className="2xl:sticky 2xl:top-6">
+                <MobilePreview content={content} />
+              </aside>
+            </div>
+          )}
+        </main>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,217 @@
+.menna-preview-wrap {
+  width: 100%;
+  max-width: 390px;
+  margin-inline: auto;
+}
+
+.menna-preview-title {
+  margin: 0 0 14px;
+  color: #24251d;
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.menna-iphone {
+  --phone-lavender: #c9b9e8;
+  --phone-lavender-light: #e4dcf3;
+  --phone-lavender-dark: #9581bd;
+  position: relative;
+  width: 100%;
+  height: min(820px, 85vh);
+  min-height: 620px;
+  padding: 8px;
+  border: 1px solid #8f7bb7;
+  border-radius: 57px;
+  background: linear-gradient(118deg, #f0eafb 0%, #c9b9e8 20%, #a894d0 48%, #ded4ef 72%, #9e8ac6 100%);
+  box-shadow:
+    0 22px 48px rgba(45, 34, 67, 0.19),
+    0 7px 15px rgba(45, 34, 67, 0.13),
+    inset 0 1px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -2px 4px rgba(69, 48, 104, 0.3);
+}
+
+.menna-iphone::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  z-index: 0;
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  border-radius: 53px;
+  pointer-events: none;
+}
+
+.menna-iphone-bezel {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border: 5px solid #171619;
+  border-radius: 49px;
+  background: #171619;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.menna-iphone-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 43px;
+  background: #e8d7c5;
+  isolation: isolate;
+}
+
+.menna-iphone-status {
+  position: absolute;
+  z-index: 20;
+  top: 0;
+  left: 0;
+  display: flex;
+  width: 100%;
+  height: 37px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 21px 0 24px;
+  color: #fffaf3;
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  pointer-events: none;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.menna-phone-status-icons {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.menna-phone-status-icons svg {
+  display: block;
+  width: 14px;
+  height: 12px;
+}
+
+.menna-dynamic-island {
+  position: absolute;
+  z-index: 21;
+  top: 8px;
+  left: 50%;
+  display: flex;
+  width: 105px;
+  height: 25px;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 9px;
+  border-radius: 999px;
+  background: #050505;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.menna-dynamic-island span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #171c2c;
+  box-shadow: 0 0 0 1px #222638;
+}
+
+.menna-iphone-scroll {
+  position: absolute;
+  inset: 36px 0 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(36, 37, 29, 0.3) transparent;
+  -webkit-overflow-scrolling: touch;
+}
+
+.menna-iphone-safe-area {
+  min-height: 100%;
+
+}
+
+.menna-iphone-scroll::-webkit-scrollbar {
+  width: 3px;
+}
+
+.menna-iphone-scroll::-webkit-scrollbar-thumb {
+  border-radius: 99px;
+  background: rgba(36, 37, 29, 0.28);
+}
+
+.menna-iphone-button {
+  position: absolute;
+  z-index: 2;
+  display: block;
+  width: 3px;
+  border-radius: 3px 0 0 3px;
+  background: linear-gradient(90deg, #8e7ab4, #e4dcf3 55%, #9b87c2);
+  box-shadow: -1px 0 2px rgba(40, 29, 60, 0.2);
+}
+
+.menna-iphone-button-action {
+  top: 111px;
+  left: -3px;
+  height: 35px;
+}
+
+.menna-iphone-button-volume-up {
+  top: 166px;
+  left: -3px;
+  height: 49px;
+}
+
+.menna-iphone-button-volume-down {
+  top: 225px;
+  left: -3px;
+  height: 49px;
+}
+
+.menna-iphone-button-power {
+  top: 181px;
+  right: -3px;
+  height: 67px;
+  border-radius: 0 3px 3px 0;
+}
+
+.menna-preview-caption {
+  margin: 11px 0 0;
+  color: #737660;
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+@media (max-height: 780px) {
+  .menna-iphone {
+    height: 75vh;
+    min-height: 560px;
+  }
+}
+
+@media (max-width: 420px) {
+  .menna-iphone {
+    border-radius: 48px;
+    padding: 7px;
+  }
+
+  .menna-iphone::before {
+    border-radius: 44px;
+  }
+
+  .menna-iphone-bezel {
+    border-radius: 41px;
+  }
+
+  .menna-iphone-screen {
+    border-radius: 35px;
+  }
+}

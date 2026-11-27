@@ -1,0 +1,152 @@
+[
+  {
+    "publicId": "editorial/camera",
+    "secureUrl": "/editorial/camera.webp",
+    "alt": "Film camera beside a sunlit arch",
+    "resourceType": "image",
+    "format": "webp",
+    "bytes": 50512,
+    "width": 508,
+    "height": 337
+  },
+  {
+    "publicId": "editorial/studio",
+    "secureUrl": "/editorial/studio.webp",
+    "alt": "An art director studying prints in the studio",
+    "resourceType": "image",
+    "format": "webp",
+    "bytes": 33446,
+    "width": 508,
+    "height": 337
+  },
+  {
+    "publicId": "editorial/ceramics",
+    "secureUrl": "/editorial/ceramics.webp",
+    "alt": "Terracotta vessels in the afternoon light",
+    "resourceType": "image",
+    "format": "webp",
+    "bytes": 29274,
+    "width": 508,
+    "height": 337
+  },
+  {
+    "publicId": "editorial/textile",
+    "secureUrl": "/editorial/textile.webp",
+    "alt": "Embroidered crimson textile",
+    "resourceType": "image",
+    "format": "webp",
+    "bytes": 67912,
+    "width": 508,
+    "height": 338
+  },
+  {
+    "publicId": "editorial/stationery",
+    "secureUrl": "/editorial/stationery.webp",
+    "alt": "Blind-embossed stationery",
+    "resourceType": "image",
+    "format": "webp",
+    "bytes": 50598,
+    "width": 508,
+    "height": 338
+  },
+  {
+    "publicId": "editorial/palms",
+    "secureUrl": "/editorial/palms.webp",
+    "alt": "Palms on the Nile at dusk",
+    "resourceType": "image",
+    "format": "webp",
+    "bytes": 40544,
+    "width": 508,
+    "height": 338
+  },
+  {
+    "publicId": "editorial/shoreline",
+    "secureUrl": "/editorial/shoreline.webp",
+    "alt": "A figure at the shoreline",
+    "resourceType": "image",
+    "format": "webp",
+    "bytes": 37486,
+    "width": 508,
+    "height": 337
+  },
+  {
+    "publicId": "editorial/arcade",
+    "secureUrl": "/editorial/arcade.webp",
+    "alt": "A sunlit arcade in Cairo",
+    "resourceType": "image",
+    "format": "webp",
+    "bytes": 43280,
+    "width": 508,
+    "height": 337
+  },
+  {
+    "publicId": "editorial/storyboard",
+    "secureUrl": "/editorial/storyboard.webp",
+    "alt": "Pencil storyboards and fabric samples",
+    "resourceType": "image",
+    "format": "webp",
+    "bytes": 53318,
+    "width": 508,
+    "height": 337
+  },
+  {
+    "publicId": "editorial/fabric",
+    "secureUrl": "/editorial/fabric.webp",
+    "alt": "Dark folded fabric texture",
+    "resourceType": "image",
+    "format": "webp",
+    "bytes": 7870,
+    "width": 1600,
+    "height": 700
+  },
+  {
+    "publicId": "editorial/satin",
+    "secureUrl": "/editorial/satin.webp",
+    "alt": "Satin and olive cloth",
+    "resourceType": "image",
+    "format": "webp",
+    "bytes": 5494,
+    "width": 520,
+    "height": 420
+  },
+  {
+    "publicId": "editorial/collage",
+    "secureUrl": "/editorial/collage.webp",
+    "alt": "Mood-board collage of printed stills",
+    "resourceType": "image",
+    "format": "webp",
+    "bytes": 45000,
+    "width": 600,
+    "height": 520
+  },
+  {
+    "publicId": "editorial/leaf",
+    "secureUrl": "/editorial/leaf.webp",
+    "alt": "Palm frond in green light",
+    "resourceType": "image",
+    "format": "webp",
+    "bytes": 24866,
+    "width": 800,
+    "height": 412
+  },
+  {
+    "publicId": "editorial/monogram",
+    "secureUrl": "/editorial/monogram.webp",
+    "alt": "Embossed M monogram card",
+    "resourceType": "image",
+    "format": "webp",
+    "bytes": 18716,
+    "width": 800,
+    "height": 412
+  },
+  {
+    "publicId": "editorial/phone",
+    "secureUrl": "/editorial/phone.webp",
+    "alt": "Phone showing a social media grid",
+    "resourceType": "image",
+    "format": "webp",
+    "bytes": 38944,
+    "width": 800,
+    "height": 412
+  }
+]

@@ -1,0 +1,46 @@
+.ep-band.film-editorial {
+  display: grid;
+  grid-template-columns: minmax(0, 21fr) minmax(0, 73fr);
+  align-items: center;
+  gap: 3.8cqw;
+  padding: 1.6cqw .6cqw .7cqw 6cqw;
+  background: linear-gradient(110deg, var(--cream), color-mix(in srgb, var(--cream) 90%, var(--clay)));
+  color: var(--ink);
+  border: 0;
+}
+.film-editorial .ep-label {font-size: clamp(9px, .88cqw, 16px);}
+.film-editorial .ep-lead h2 {
+  max-width: 8ch;
+  margin: .32em 0;
+  font: 500 clamp(32px, 4.15cqw, 72px)/.91 var(--serif);
+  letter-spacing: -.04em;
+  white-space: pre-line;
+}
+.film-editorial .ep-lead > p:not(.ep-label),
+.film-editorial .ep-action {font-size: clamp(12px, 1.16cqw, 20px);}
+.film-editorial .ep-lead .ep-action {margin-top: .85em;}
+.film-editorial .ep-film-grid {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .88cqw;}
+.film-editorial button.ep-film {aspect-ratio: 1.68; width: 100%; background: var(--ink); outline: none;}
+.film-editorial button.ep-film:focus-visible {outline: 2px solid var(--ink); outline-offset: 2px;}
+.film-editorial .ep-film-still,
+.film-editorial .ep-film-still > * {position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0;}
+.film-editorial .ep-film-still video {opacity: 0; pointer-events: none;}
+.film-editorial .ep-film-still .ep-rolling {opacity: 1;}
+.film-editorial .ep-film > span {
+  padding: .65em 3.6em .8em 1.05em;
+  background: linear-gradient(to bottom, rgb(22 19 14 / 50%), rgb(22 19 14 / 85%));
+  font-size: clamp(12px, 1.4cqw, 24px);
+}
+.film-editorial .ep-film strong {font-weight:500; font-family:inherit; font-size:1em; line-height:1.2; margin:0;}
+.film-editorial .ep-film small {font-size: .76em;}
+.film-editorial .ep-film i {inset: auto 4% 6% auto; width: clamp(28px, 3.15cqw, 54px); height: auto; aspect-ratio: 1; border: 1px solid currentColor; border-radius: 50%; display:grid; place-items:center; font-style: normal;}
+.film-editorial .ep-film i svg {width: 65%; height: 65%;}
+@container (max-width: 920px) {
+  .ep-band.film-editorial {grid-template-columns: 1fr; padding: 24px 5cqw; gap: 16px;}
+  .film-editorial .ep-lead h2 {max-width: none; line-height: 1;}
+  .film-editorial .ep-film-grid {gap: 12px;}
+}
+@container (max-width: 560px) {
+  .film-editorial .ep-film-grid {grid-template-columns: minmax(0, 1fr);}
+  .film-editorial .ep-film > span {font-size: 16px;}
+}
