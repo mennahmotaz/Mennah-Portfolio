@@ -1,5 +1,12 @@
 {
   "rewrites": [
-    { "source": "/admin/:path*", "destination": "/index.html" }
+    {
+      "source": "/api/:path*",
+      "destination": "https://mennahmoataz.vercel.app/api/:path*"
+    },
+    {
+      "source": "/admin/:path*",
+      "destination": "/index.html"
+    }
   ]
 }
