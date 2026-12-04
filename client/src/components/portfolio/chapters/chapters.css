@@ -114,3 +114,62 @@
 .award-list li:not(:has(> img)) { grid-template-columns:1fr; }
 .award-list li:not(:has(> img)) .award-detail { justify-self:start; }
 @container (max-width:700px) { .chapter-section { margin-block:28px; } }
+
+/* Break out only the cover. The gallery and copy keep the editorial gutters. */
+.chapter-section > .chapter-hero {
+  inline-size:100cqw;
+  margin-inline:calc(50% - 50cqw);
+  min-block-size:clamp(205px,23cqw,385px);
+  padding:clamp(22px,2.5cqw,44px) max(var(--gutter),calc((100cqw - 1560px)/2));
+  align-items:center;
+  grid-template-columns:minmax(0,1fr);
+}
+.chapter-hero .chapter-hero-copy { width:61%; min-width:0; }
+.chapter-section .chapter-hero h2 {
+  white-space:nowrap; overflow-wrap:normal; text-wrap:nowrap;
+  font-size:clamp(36px,5.8cqw,96px); letter-spacing:-.035em; line-height:1.05;
+}
+.chapter-hero .chapter-hero-copy > .chapter-intro {
+  font-size:clamp(15px,1.55cqw,26px); line-height:1.18; max-width:42ch; margin:.5em 0 .7em;
+}
+.chapter-hero .chapter-roles,.chapter-hero .chapter-rule {font-size:clamp(10px,.86cqw,15px);}
+.chapter-hero .ep-action {font-size:clamp(12px,1cqw,17px);}
+.chapter-hero .ep-action i {width:2em;height:2em;}
+.award-hero .chapter-hero-copy {padding-left:clamp(13px,2cqw,32px);}
+.award-hero .chapter-hero-copy > p:first-child {font-size:clamp(20px,2.2cqw,38px);}
+.chapter-hero-photo {object-position:64% 62%; }
+@container (max-width:700px) {
+  .chapter-section > .chapter-hero {padding:20px 5cqw;min-block-size:clamp(176px,36cqw,245px);}
+  .chapter-hero .chapter-hero-copy {width:67%;}
+  .chapter-section .chapter-hero h2 {font-size:8cqw;}
+  .chapter-hero-photo {width:49%;mask-image:linear-gradient(to right,transparent,#000 34%);}
+  .chapter-hero .chapter-hero-copy > .chapter-intro {font-size:clamp(14px,2.7cqw,18px);max-width:32ch;}
+  .chapter-hero .chapter-rule,.chapter-hero .chapter-roles {letter-spacing:.16em;}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .chapter-hero.ep-arrived .chapter-hero-photo {animation:chapter-iris 1.15s var(--glide) both;}
+  .chapter-hero.ep-arrived h2,.learner.ep-arrived h2,.chapter-contact.ep-arrived p {animation:chapter-title .85s var(--glide) backwards;}
+  .chapter-hero.ep-arrived .chapter-intro,.chapter-hero.ep-arrived .ep-action {animation:ep-caption-in .7s var(--glide) .14s backwards;}
+  .lecture-photo.ep-arrived,.edu-gallery.ep-arrived img,.award-list li.ep-arrived img {animation:chapter-iris .95s var(--glide) backwards;}
+  .award-list li:nth-child(even).ep-arrived img {animation-name:chapter-iris-reverse;}
+  .edu-gallery.ep-arrived img:nth-child(2),.edu-focus.ep-arrived li:nth-child(2){animation-delay:.09s;}
+  .edu-gallery.ep-arrived img:nth-child(3),.edu-focus.ep-arrived li:nth-child(3){animation-delay:.18s;}
+  .edu-focus.ep-arrived li:nth-child(4){animation-delay:.27s;}
+  .edu-focus.ep-arrived li,.award-list li.ep-arrived .award-detail,.edu-quote.ep-arrived {animation:ep-rise .82s var(--glide) backwards;}
+  .ep-lead.ep-arrived h2,.ep-skills.ep-arrived h2,.ep-footer-main.ep-arrived h2 {animation:chapter-title .92s var(--glide) backwards;}
+  .ep-film-grid.ep-arrived .ep-film strong,.ep-services.ep-arrived .ep-label {animation:ep-caption-in .72s var(--glide) .2s backwards;}
+}
+@keyframes chapter-title {from{clip-path:inset(0 0 100%);translate:0 .4em;}to{clip-path:inset(-10%);translate:0;}}
+@keyframes chapter-iris {from{clip-path:inset(0 85% 0 0 round 0 18% 18% 0);scale:1.04;}to{clip-path:inset(0);scale:1;}}
+@keyframes chapter-iris-reverse {from{clip-path:inset(0 0 0 85% round 18% 0 0 18%);scale:1.04;}to{clip-path:inset(0);scale:1;}}
+@media (prefers-reduced-motion:no-preference) {
+  .about-arch.ep-arrived img {animation:chapter-iris 1.05s var(--glide) backwards;}
+  .about-services.ep-arrived li,.ep-skills.ep-arrived details {animation:ep-service .7s var(--glide) backwards;}
+  .about-services.ep-arrived li:nth-child(2n) {animation-delay:.1s;}
+  .work-plate.ep-arrived img,.process-frames.ep-arrived img {animation:ep-plate-develop .9s var(--glide) backwards;}
+  .work-plate.ep-arrived:nth-child(3n+2) img,.process-frames.ep-arrived img:nth-child(2) {animation-delay:.09s;}
+  .work-plate.ep-arrived:nth-child(3n) img,.process-frames.ep-arrived img:nth-child(3) {animation-delay:.17s;}
+  .ep-hero-copy.ep-arrived .ep-roles span {animation:ep-caption-in .75s var(--glide) .14s backwards;}
+  .ep-hero-copy.ep-arrived .ep-roles span:nth-child(2) {animation-delay:.24s;}
+  .ep-hero-copy.ep-arrived .ep-roles span:nth-child(3) {animation-delay:.34s;}
+}

@@ -1,3 +1,4 @@
+import BannerTitle from "./BannerTitle";
 import { Action, PalmFrond, Photo } from "../EditorialParts";
 
 export default function Achievements({ edit, visible, id }) {
@@ -5,7 +6,7 @@ export default function Achievements({ edit, visible, id }) {
     <section className="chapter-hero award-hero">
       <Photo editTarget="editorial:achievementHero" className="chapter-hero-photo" asset={edit.achievementHero}/>
       <PalmFrond className="chapter-shadow"/>
-      <div className="chapter-hero-copy"><p data-edit="editorial:achievementPrefix">{edit.achievementPrefix}</p><h2 data-edit="editorial:achievementsTitle" id={id("achievements-title")}>{edit.achievementsTitle}</h2>
+      <div className="chapter-hero-copy"><p data-edit="editorial:achievementPrefix">{edit.achievementPrefix}</p><BannerTitle data-edit="editorial:achievementsTitle" id={id("achievements-title")}>{edit.achievementsTitle}</BannerTitle>
         <p data-edit="editorial:achievementIntro" className="chapter-intro">{edit.achievementIntro}</p></div>
     </section>
     <ol className="award-list">{edit.awards?.filter(award => award.title).map((award, i) =>

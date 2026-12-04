@@ -68,13 +68,26 @@ export default function Homepage({ content, preview = false }) {
           }
         }
       },
-      { root: preview ? page.closest(".menna-iphone-scroll") : null, threshold: 0.12 },
+      { root: preview ? page.closest(".menna-iphone-scroll") : null, threshold: 0 },
     );
-    page
-      .querySelectorAll(".ep-lead, .ep-portrait, .ep-services, .ep-collection, .ep-film-grid, .ep-strip, .ep-skills, .ep-footer-main, .ep-footer-bottom, .ep-leaf, .ep-sun")
-      .forEach((node) => observer.observe(node));
-    return () => observer.disconnect();
-  }, [sections, preview]);
+    const selector = [
+      ".ep-lead", ".ep-film-grid", ".ep-skills", ".ep-footer-main", ".ep-footer-bottom",
+      ".chapter-hero", ".lecture-photo", ".edu-focus", ".learner", ".edu-gallery",
+      ".edu-quote", ".award-list li", ".chapter-contact", ".about-arch", ".about-services",
+      ".work-plate", ".process-frames", ".ep-hero-copy"
+    ].join(",");
+    function watch(node) {
+      if (node.nodeType !== 1) return;
+      if (node.matches(selector)) observer.observe(node);
+      node.querySelectorAll(selector).forEach(child => observer.observe(child));
+    }
+    watch(page);
+    const changes = new MutationObserver(records => {
+      for (const record of records) record.addedNodes.forEach(watch);
+    });
+    changes.observe(page, { childList: true, subtree: true });
+    return () => { changes.disconnect(); observer.disconnect(); };
+  }, [preview]);
 
   function navigatePreview(event) {
     const link = event.target.closest("a[href^='#preview-']");

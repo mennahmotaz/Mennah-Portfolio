@@ -77,6 +77,7 @@ const groups = [
   ],
 ];
 const media = {
+  tabIcon: "Browser tab logo",
   heroImage: "Hero photograph",
   aboutImage: "About portrait",
   processOne: "Process image 1",

@@ -1,3 +1,5 @@
+import Help from "../components/dashboard/Help";
+import useTabIcon from "../hooks/useTabIcon";
 import { useEffect, useRef, useState } from "react";
 
 import { focusPreviewTarget } from "../components/dashboard/previewTargets";
@@ -13,6 +15,7 @@ import { portfolioAPI } from "../services/api";
 
 export default function Dashboard({ admin, onLogout }) {
   const [content, setContent] = useState(null);
+  useTabIcon(content?.editorial?.tabIcon);
 
   const [editorLayout, setEditorLayout] = useState(null);
   const [activeTab, setActiveTab] = useState("overview");
@@ -247,7 +250,7 @@ export default function Dashboard({ admin, onLogout }) {
 
         {activeTab!=="media" && <UploadActivity onOpen={()=>setActiveTab("media")}/>}
         <main className="p-5 md:p-8">
-          {activeTab === "history" ? (
+          {activeTab === "help" ? <Help onNavigate={setActiveTab}/> : activeTab === "history" ? (
             <VersionHistory draftVersion={draftVersion} publishedVersion={publishedVersion} dirty={dirty}
               busy={restoring || saving || publishing} onRestore={restore} />
           ) : activeTab === "media" ? (

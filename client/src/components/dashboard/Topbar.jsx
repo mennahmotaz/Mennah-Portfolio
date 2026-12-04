@@ -10,6 +10,7 @@ export default function Topbar({
   canPublish,
 }) {
   const titles = {
+    help: "Help",
     history: "Version history",
     editorial: "Homepage layout",
     password: "Account security",

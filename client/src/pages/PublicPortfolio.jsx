@@ -1,9 +1,11 @@
+import useTabIcon from "../hooks/useTabIcon";
 import { useEffect, useState } from "react";
 import { portfolioAPI } from "../services/api";
 import Homepage from "../components/portfolio/Homepage";
 
 export default function PublicPortfolio() {
   const [content, setContent] = useState(null);
+  useTabIcon(content?.editorial?.tabIcon);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 

@@ -1,4 +1,5 @@
 const navigation = [
+  { id: "help", label: "Help", icon: "?" },
   { id: "history", label: "Version history", icon: "↶" },
   { id: "overview", label: "Overview", icon: "⌂" },
   { id: "editorial", label: "Homepage layout", icon: "▤" },
@@ -18,7 +19,7 @@ const navigation = [
 
 export default function Sidebar({ activeTab, onSelect, admin }) {
   const groups = {
-    Workspace: ["overview", "media", "history"],
+    Workspace: ["overview", "media", "history", "help"],
     Content: ["profile", "about", "projects", "films", "process", "experience", "skills", "contact"],
     Settings: ["editorial", "visibility", "appearance", "password"]
   };

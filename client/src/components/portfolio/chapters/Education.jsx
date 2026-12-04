@@ -1,3 +1,4 @@
+import BannerTitle from "./BannerTitle";
 import { Action, PalmFrond, Photo } from "../EditorialParts";
 
 const icons = [
@@ -14,7 +15,7 @@ export default function Education({ edit, visible, id }) {
       <PalmFrond className="chapter-shadow"/>
       <div className="chapter-hero-copy">
         <p data-edit="editorial:educationLabel" className="chapter-rule">{edit.educationLabel}</p>
-        <h2 data-edit="editorial:educationTitle" id={id("education-title")}>{edit.educationTitle}</h2><p data-edit="editorial:educationRoles" className="chapter-roles">{edit.educationRoles}</p>
+        <BannerTitle data-edit="editorial:educationTitle" id={id("education-title")}>{edit.educationTitle}</BannerTitle><p data-edit="editorial:educationRoles" className="chapter-roles">{edit.educationRoles}</p>
         <p data-edit="editorial:educationIntro" className="chapter-intro">{edit.educationIntro}</p>
         <Action editTarget="editorial:educationAction" href={"#" + id("learner")}>{edit.educationAction}</Action>
       </div>

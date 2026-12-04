@@ -59,6 +59,7 @@ export const listDefaults = {
 };
 const byId = (name) => studioMedia.find((m) => m.publicId === "editorial/" + name);
 export const mediaDefaults = {
+  tabIcon: {},
   educationQuoteImage: byId("library-books"),
   educationHero: byId("education-arch"),
   lectureHall: byId("lecture-hall"),
