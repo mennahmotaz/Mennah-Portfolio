@@ -1,4 +1,6 @@
-import { Lead, PalmFrond, Photo, ServiceIcon } from "../EditorialParts";
+import { Lead, PalmFrond, Photo } from "../EditorialParts";
+import Icon from "../../Icon";
+import { serviceIconName } from "../iconNames";
 import referencePortrait from "./about-assets/portrait.webp";
 import "./About.css";
 
@@ -26,8 +28,8 @@ export default function About({ id, about, edit }) {
       <div data-edit="editorial:services" className="about-services">
         <p data-edit="editorial:servicesLabel" className="ep-label">{edit.servicesLabel}</p>
         <ul>
-          {(edit.services || []).filter(Boolean).map((service, index) => (
-            <li key={index}><ServiceIcon index={index} /><span>{service}</span></li>
+          {(edit.services || []).map((service, index) => service && (
+            <li key={index}><Icon name={serviceIconName(edit, index)} /><span>{service}</span></li>
           ))}
         </ul>
       </div>

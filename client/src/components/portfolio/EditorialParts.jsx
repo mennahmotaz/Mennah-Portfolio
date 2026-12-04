@@ -1,42 +1,15 @@
+import Icon from "../Icon";
+import { imageUrl } from "../../services/mediaUrl";
 import { platforms, socialRows } from "./platforms";
 import { useEffect, useMemo, useRef } from "react";
 import { frondPaths } from "./palm";
 import { external } from "./external";
 
-const arrowPath = "M5 12h14m-5-5 5 5-5 5";
 export function Arrow() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d={arrowPath} />
-    </svg>
-  );
+  return <Icon name="arrow-right" />;
 }
 export function PlayIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true">
-      <path d="M9.5 7.5v9l7-4.5z" />
-    </svg>
-  );
-}
-
-const serviceIcons = [
-  // pen nib
-  <path key="a" d="M4.5 19.5 6 15l9.5-9.5a2.1 2.1 0 0 1 3 3L9 18zM13.5 7.5l3 3M4.5 19.5l3.5-1" />,
-  // soft square
-  <g key="b"><rect x="4.5" y="5" width="15" height="15" rx="5" transform="rotate(-6 12 12)" /><path d="M8 8.4c1.6-.9 3.4-1 5-.3" /></g>,
-  // play in circle
-  <g key="c"><circle cx="12" cy="12" r="8.2" /><path d="M10.2 8.6v6.8l5.4-3.4z" fill="currentColor" /></g>,
-  // chat bubbles
-  <g key="d"><path d="M4 6.5a2.5 2.5 0 0 1 2.5-2.5h6A2.5 2.5 0 0 1 15 6.5v3a2.5 2.5 0 0 1-2.5 2.5H9l-3 2.4V12A2.5 2.5 0 0 1 4 9.5z" /><path d="M15.5 9.5h2A2.5 2.5 0 0 1 20 12v3a2.5 2.5 0 0 1-1.5 2.3V20l-3-2.5H13" /></g>,
-  // bulb
-  <g key="e"><path d="M9 17.5h6M10 20h4M12 3.5a5.5 5.5 0 0 0-3.3 9.9c.5.4.8 1 .8 1.6V15.5h5V15c0-.6.3-1.2.8-1.6A5.5 5.5 0 0 0 12 3.5z" /></g>,
-];
-export function ServiceIcon({ index = 0 }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {serviceIcons[index % serviceIcons.length]}
-    </svg>
-  );
+  return <Icon name="player-play" />;
 }
 
 const frondCache = new Map();
@@ -62,7 +35,7 @@ export function Photo({ asset, eager = false, className = "", editTarget }) {
     <img
       className={className}
       data-edit={editTarget}
-      src={asset.secureUrl}
+      src={imageUrl(asset.secureUrl)}
       alt={asset.alt || ""}
       loading={eager ? "eager" : "lazy"}
       fetchPriority={eager ? "high" : undefined}
@@ -106,8 +79,7 @@ export function Socials({ contact, showAll = false, only }) {
         const icon=platforms[row.platform] || platforms.custom, href=external(row.url);
         const label=row.label || icon.label;
         const mark=row.image?.secureUrl ? <img alt="" src={row.image.secureUrl} width="18" height="18"/> :
-          <svg viewBox={icon.viewBox} fill={icon.stroke?"none":"currentColor"} stroke={icon.stroke?"currentColor":undefined}
-            strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icon.path}/></svg>;
+          <Icon name={row.icon || icon.icon}/>;
         return href ? <a data-edit={"contact:socialLinks:"+i} key={i} href={href} aria-label={label} title={label} target="_blank" rel="noreferrer">{mark}</a> :
           showAll && <span data-edit={"contact:socialLinks:"+i} key={i} role="img" aria-label={label} title={label}>{mark}</span>;
       })}

@@ -211,7 +211,7 @@ const skillSchema = new Schema(
 ========================================= */
 
 const socialLinkSchema = new Schema({
-  label:String, platform:String, url:String, visible:Boolean, image:assetSchema
+  label:String, platform:String, icon:String, url:String, visible:Boolean, image:assetSchema
 }, {_id:false});
 const contactSchema = new Schema(
   {
@@ -237,6 +237,7 @@ const awardRow = new Schema({ title: String, label: String, description: String,
 const focusRow = new Schema({ title: String, icon: String, image: assetSchema }, { _id: false });
 const editorialSchema = new Schema({
   awards: { type: [awardRow], default: undefined },
+  serviceIcons: { type: [String], default: undefined },
   focusItems: { type: [focusRow], default: undefined },
   ...Object.fromEntries(Object.entries(copyDefaults).map(([key, value]) => [key, { type: String, default: value }])),
   ...Object.fromEntries(Object.entries(listDefaults).map(([key, value]) => [key, { type: [String], default: () => [...value] }])),

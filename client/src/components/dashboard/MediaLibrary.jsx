@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { mediaAPI } from "../../services/mediaAPI";
+import { imageUrl, posterUrl, videoUrl } from "../../services/mediaUrl";
 
 import {enqueue, getUploads, watchUploads, clearFinished, retryUpload} from "../../services/uploadQueue";
 
@@ -29,22 +30,26 @@ export default function MediaLibrary({
   const [deleting, setDeleting] = useState(null);
   const [selectedAssets, setSelectedAssets] = useState([]);
 
-  const loadMedia = useCallback(async () => {
-    setLoading(true);
+  const [pages, setPages] = useState({ page: 1, total: 1 });
+  const latest = useRef(0);
+
+  // page > 1 appends; "silent" keeps the grid on screen while it refreshes.
+  const loadMedia = useCallback(async (page = 1, silent = false) => {
+    const request = ++latest.current;
+    if (!silent) setLoading(true);
     setError("");
 
     try {
-      const result = await mediaAPI.list({
-        type: filter,
-        page: 1,
-        limit: 100,
-      });
+      const result = await mediaAPI.list({ type: filter, page, limit: 100 });
+      if (request !== latest.current) return;
 
-      setMedia([...(result.media || []), ...(result.studioMedia || []).map(item => ({ ...item, _id: item.publicId, bundled: true }))]);
+      const rows = [...(result.media || []), ...(result.studioMedia || []).map(item => ({ ...item, _id: item.publicId, bundled: true }))];
+      setMedia(current => page === 1 ? rows : [...current, ...rows.filter(row => !current.some(old => old._id === row._id))]);
+      setPages({ page, total: result.pagination?.pages || 1 });
     } catch (err) {
-      setError(err.message);
+      if (request === latest.current) setError(err.message);
     } finally {
-      setLoading(false);
+      if (request === latest.current) setLoading(false);
     }
   }, [filter]);
 
@@ -53,9 +58,11 @@ export default function MediaLibrary({
   }, [loadMedia]);
 
   useEffect(() => {
-    window.addEventListener("portfolio-media-ready",loadMedia);
-    return ()=>window.removeEventListener("portfolio-media-ready",loadMedia);
-  },[loadMedia]);
+    const refresh = () => loadMedia(1, true);
+    window.addEventListener("portfolio-media-ready", refresh);
+    return () => window.removeEventListener("portfolio-media-ready", refresh);
+  }, [loadMedia]);
+
   function handleUpload(event) {
     enqueue(Array.from(event.target.files || []));
     event.target.value="";
@@ -265,14 +272,15 @@ export default function MediaLibrary({
               <div className="aspect-square bg-[#E8D7C5] overflow-hidden relative">
                 {item.resourceType === "image" ? (
                   <img
-                    src={item.secureUrl}
+                    src={imageUrl(item.secureUrl, 600)}
                     alt={item.publicId}
                     loading="lazy"
                     className="w-full h-full object-cover"
                   />
                 ) : (
                   <video
-                    src={item.secureUrl}
+                    src={videoUrl(item.secureUrl)}
+                    poster={posterUrl(item.secureUrl)}
                     muted
                     controls
                     preload="metadata"
@@ -347,8 +355,14 @@ export default function MediaLibrary({
         </div>
       )}
 
+      {!loading && pages.page < pages.total && (
+        <button type="button" onClick={() => loadMedia(pages.page + 1, true)} className="w-full text-sm underline">
+          Load more
+        </button>
+      )}
+
       <p className="text-xs text-[#737660]">
-        Uploads are stored in Cloudinary. Studio assets are included with the site.
+        Uploads are stored in Cloudinary. Your Cloudinary plan may set lower size limits than the ones above. Studio assets are included with the site.
       </p>
     </div>
   );

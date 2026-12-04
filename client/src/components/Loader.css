@@ -1,0 +1,26 @@
+.app-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  background: #15130d;
+  color: #f1e2cf;
+}
+.app-loader-mark {
+  font-family: "Cormorant Garamond", "Baskerville", "Times New Roman", serif;
+  font-size: clamp(64px, 9vw, 120px);
+  line-height: 1;
+}
+.app-loader-line {
+  width: clamp(90px, 14vw, 180px);
+  height: 1px;
+  background: currentColor;
+  transform-origin: left;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app-loader-line { animation: app-loader-draw 1.4s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate; }
+}
+@keyframes app-loader-draw { from { transform: scaleX(0.15); } to { transform: scaleX(1); } }

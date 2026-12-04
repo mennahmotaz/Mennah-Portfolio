@@ -168,7 +168,8 @@ async function finishUpload(req, res, recover) {
       resource_type: resourceType,
     });
   } catch (error) {
-    if (error.http_code === 404) {
+    // The Cloudinary SDK nests the status: { error: { http_code } }.
+    if ((error.error?.http_code ?? error.http_code) === 404) {
       return res.status(404).json({
         success: false,
         message: "Cloudinary asset not found",

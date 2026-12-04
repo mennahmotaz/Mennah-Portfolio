@@ -1,5 +1,6 @@
 import { useState } from "react";
 import MediaLibrary from "./MediaLibrary";
+import { imageUrl, videoUrl } from "../../services/mediaUrl";
 
 export default function MediaPicker({
   label,
@@ -27,13 +28,13 @@ export default function MediaPicker({
         <div className="relative rounded-xl overflow-hidden bg-[#E8D7C5] border border-[#24251D]/10">
           {resourceType === "video" ? (
             <video
-              src={value.secureUrl}
+              src={videoUrl(value.secureUrl)}
               controls
               className="w-full max-h-48 object-contain"
             />
           ) : (
             <img
-              src={value.secureUrl}
+              src={imageUrl(value.secureUrl, 800)}
               alt={value.alt || label}
               className="w-full h-40 object-cover"
             />

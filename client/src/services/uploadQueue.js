@@ -16,9 +16,15 @@ export function resetUploads(){
   jobs.forEach(j=>j.controller?.abort());
   jobs=[]; publish();
 }
+// Some systems give HEIC, MKV and similar files an empty MIME type.
+const byExtension={image:/\.(jpe?g|png|gif|webp|avif|heic|heif|tiff?|bmp|svg)$/i,video:/\.(mp4|m4v|mov|webm|mkv|avi|wmv|mpe?g|3gp)$/i};
+export function mediaType(file){
+  const type=file.type.split("/")[0];
+  return Object.hasOwn(limits,type) ? type : Object.keys(byExtension).find(key=>byExtension[key].test(file.name)) ?? type;
+}
 export function enqueue(files){
   for(const file of files){
-    const type=file.type.split("/")[0];
+    const type=mediaType(file);
     const valid=Object.hasOwn(limits,type) && file.size>0 && file.size<=limits[type];
     jobs.push({id:crypto.randomUUID(),name:file.name,file:valid?file:null,type,status:valid?"queued":"error",progress:0,
       error:valid?"":"Choose an image up to 100 MB or video up to 1 GB.",offset:0});
@@ -45,7 +51,8 @@ async function sendChunk(job,config,end,signal){
     method:"POST",body,signal:AbortSignal.any([signal,AbortSignal.timeout(180000)]),
     headers:{"X-Unique-Upload-Id":job.uploadId ?? job.id,"Content-Range":`bytes ${job.offset}-${end-1}/${job.file.size}`},
   });
-  const data=await response.json();
+  // Proxies and gateways answer errors with HTML, so keep the status even without JSON.
+  const data=await response.json().catch(()=>({}));
   if(!response.ok) throw Object.assign(new Error(data.error?.message || "Cloudinary rejected this upload"),{status:response.status});
   return data;
 }

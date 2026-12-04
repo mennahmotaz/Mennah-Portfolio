@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import Loader from "./components/Loader";
 import Login from "./components/auth/Login";
 import Dashboard from "./pages/Dashboard";
 import PublicPortfolio from "./pages/PublicPortfolio";
@@ -39,11 +40,7 @@ function AdminApp() {
   };
 
   if (checking) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#E8D7C5]">
-        Checking authentication...
-      </div>
-    );
+    return <Loader />;
   }
 
   if (!admin) {

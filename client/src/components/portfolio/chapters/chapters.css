@@ -21,7 +21,7 @@
 .edu-focus ul { list-style:none; display:grid; grid-template-columns:repeat(2,1fr); gap:2cqw; padding:0; margin:2cqw 0 0; }
 .edu-focus li { display:grid; justify-items:center; align-content:start; gap:.65em; text-align:center; line-height:1.16; }
 .edu-focus li span { background:color-mix(in srgb,var(--clay) 32%,var(--cream)); border-radius:50%; width:6cqw; aspect-ratio:1; display:grid; place-items:center; }
-.edu-focus svg { width:51%; fill:none; stroke:currentColor; stroke-width:1.35; stroke-linejoin:round; stroke-linecap:round; }
+.edu-focus li ti-icon { font-size:3.1cqw; }
 .chapter-frond { color:var(--olive); position:absolute; left:-9%; bottom:2%; width:20cqw; transform:rotate(-30deg); z-index:-1; opacity:.65; }
 .edu-works { grid-template-columns:34% 1fr; gap:4%; padding:3.6cqw 3cqw 4.6cqw; }
 .edu-works h2 { font-size:3.6cqw; }

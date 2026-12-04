@@ -1,9 +1,10 @@
+import Loader from "../components/Loader";
 import Help from "../components/dashboard/Help";
 import useTabIcon from "../hooks/useTabIcon";
 import { useEffect, useRef, useState } from "react";
 
 import { focusPreviewTarget } from "../components/dashboard/previewTargets";
-import {resetUploads} from "../services/uploadQueue";
+import {getUploads, resetUploads} from "../services/uploadQueue";
 import VersionHistory from "../components/dashboard/VersionHistory";
 import Sidebar from "../components/dashboard/Sidebar";
 import Topbar from "../components/dashboard/Topbar";
@@ -173,16 +174,24 @@ export default function Dashboard({ admin, onLogout }) {
 
   useEffect(()=>()=>resetUploads(),[]);
 
+  // Closing the tab would silently drop unsaved edits or a half-finished upload.
+  useEffect(()=>{
+    function warn(event) {
+      const uploading = getUploads().some(job => !["success","error"].includes(job.status));
+      if (!dirty && !uploading) return;
+      event.preventDefault();
+      event.returnValue = "";
+    }
+    window.addEventListener("beforeunload", warn);
+    return ()=>window.removeEventListener("beforeunload", warn);
+  },[dirty]);
+
   const handleLogout = async () => {
     await onLogout();
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#E8D7C5]">
-        <p className="text-[#24251D] text-sm">Loading Portfolio Studio...</p>
-      </div>
-    );
+    return <Loader />;
   }
 
   if (!content) {

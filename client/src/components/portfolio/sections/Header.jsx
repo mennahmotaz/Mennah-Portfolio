@@ -13,6 +13,7 @@ export default function Header({ edit, visible, contact, id, preview, order, hom
     ["contact", edit.navContact],
   ];
   return (
+    <div className="ep-header-slot">
     <header className={"ep-header" + (open ? " ep-menu-open" : "")}>
       <a data-edit="editorial:mark" className="ep-mark" href={home + "#" + id("top")} onClick={() => setOpen(false)}>
         {edit.mark}
@@ -40,5 +41,6 @@ export default function Header({ edit, visible, contact, id, preview, order, hom
       </button>
       {preview ? null : <span className="ep-progress" aria-hidden="true" />}
     </header>
+    </div>
   );
 }

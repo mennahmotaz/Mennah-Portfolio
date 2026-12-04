@@ -1,6 +1,7 @@
 import { useState } from "react";
 import MediaLibrary from "./MediaLibrary";
 import MediaPicker from "./MediaPicker";
+import { imageUrl } from "../../services/mediaUrl";
 
 const emptyImage = {
   publicId: "",
@@ -254,7 +255,7 @@ export default function ProjectMediaEditor({
               >
                 <div className="relative aspect-[4/3] bg-[#E8D7C5]">
                   <img
-                    src={image.secureUrl}
+                    src={imageUrl(image.secureUrl, 800)}
                     alt={image.alt || `Project gallery image ${index + 1}`}
                     className="h-full w-full object-cover"
                     loading="lazy"

@@ -1,3 +1,5 @@
+import IconPicker from "./IconPicker";
+import { serviceIconName } from "../portfolio/iconNames";
 import ChapterRows from "./ChapterRows";
 import { useRef } from "react";
 import EditorLabels from "./EditorLabels";
@@ -32,7 +34,20 @@ export default function HomepageEditor({ content, onChange, layout, onLayoutChan
             return assigned ? { ...project, category: value || "" } : project;
           })
         : content.projects;
-    onChange({ ...content, projects, editorial: { ...values, [key]: list } });
+    const next = { ...values, [key]: list };
+    // Icons are matched to services by position, so removing a row removes its icon too.
+    if (key === "services" && value === null && values.serviceIcons) {
+      next.serviceIcons = serviceIcons().filter((_, n) => n !== index);
+    }
+    onChange({ ...content, projects, editorial: next });
+  }
+  function serviceIcons() {
+    return values.services.map((_, n) => serviceIconName(values, n));
+  }
+  function setServiceIcon(index, name) {
+    const icons = serviceIcons();
+    icons[index] = name;
+    update("serviceIcons", icons);
   }
   if (!layout) return <p>Restart the updated API and reload to load the homepage fields.</p>;
   function renderField({ key, label, type }) {
@@ -46,6 +61,8 @@ export default function HomepageEditor({ content, onChange, layout, onLayoutChan
       return <fieldset key={key} className="space-y-2">
         <legend>{label}</legend>
         {rows.map((value, index) => <div className="flex gap-2" key={index}>
+          {key === "services" && <IconPicker label={"Icon for service " + (index + 1)}
+            value={serviceIconName(values, index)} onChange={name => setServiceIcon(index, name)} />}
           <input aria-label={label + " " + (index + 1)} className={fieldClass} maxLength={100}
             onFocus={() => { if (key === "categories") beginCategoryEdit(value); }}
             value={value} onChange={e => editRow(key, index, e.target.value)} />

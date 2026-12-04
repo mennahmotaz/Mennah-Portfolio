@@ -34,7 +34,7 @@
 .film-editorial .ep-film strong {font-weight:500; font-family:inherit; font-size:1em; line-height:1.2; margin:0;}
 .film-editorial .ep-film small {font-size: .76em;}
 .film-editorial .ep-film i {inset: auto 4% 6% auto; width: clamp(28px, 3.15cqw, 54px); height: auto; aspect-ratio: 1; border: 1px solid currentColor; border-radius: 50%; display:grid; place-items:center; font-style: normal;}
-.film-editorial .ep-film i svg {width: 65%; height: 65%;}
+.film-editorial .ep-film i ti-icon {font-size: clamp(16px, 1.8cqw, 30px);}
 @container (max-width: 920px) {
   .ep-band.film-editorial {grid-template-columns: 1fr; padding: 24px 5cqw; gap: 16px;}
   .film-editorial .ep-lead h2 {max-width: none; line-height: 1;}

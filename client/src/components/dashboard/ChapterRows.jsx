@@ -1,3 +1,5 @@
+import IconPicker from "./IconPicker";
+import { focusIconName } from "../portfolio/iconNames";
 import MediaPicker from "./MediaPicker";
 
 export default function ChapterRows({ label, type, rows, onChange }) {
@@ -19,10 +21,9 @@ export default function ChapterRows({ label, type, rows, onChange }) {
             maxLength={key === "description" ? 2000 : focus ? 100 : 200}
             onChange={e => update(i, key, e.target.value)} />
         </label>)}
-      {focus && <label>Default icon <select value={row.icon} onChange={e => update(i, "icon", e.target.value)}>
-        {["book", "bulb", "cap", "people"].map(icon => <option key={icon}>{icon}</option>)}
-      </select></label>}
-      <div data-control="image"><MediaPicker label={focus ? "Custom icon" : "Award photograph"} value={row.image}
+      {focus && <div className="flex items-center gap-3">Icon
+        <IconPicker value={focusIconName(row.icon)} onChange={name => update(i, "icon", name)} /></div>}
+      <div data-control="image"><MediaPicker label={focus ? "Custom image (replaces the icon)" : "Award photograph"} value={row.image}
         onSelect={asset => update(i, "image", asset || {})} /></div>
       <div className="flex gap-4"><button type="button" disabled={!i} onClick={() => move(i, -1)}>Move up</button>
         <button type="button" disabled={i === rows.length - 1} onClick={() => move(i, 1)}>Move down</button>

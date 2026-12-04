@@ -11,6 +11,7 @@ import Portfolio from "./sections/Portfolio";
 import Films from "./sections/Films";
 import Process from "./sections/Process";
 import Footer from "./sections/Footer";
+import Icon from "../Icon";
 import useStudioMotion from "./useStudioMotion";
 import "./editorial.css";
 import "./chapters/chapters.css";
@@ -29,6 +30,14 @@ export default function Homepage({ content, preview = false }) {
   const pageRef = useRef(null);
   const [intro, setIntro] = useState(() => !preview && !reducedMotion() && !introAlreadySeen());
   useStudioMotion(pageRef, preview);
+
+  // Overscroll / rubber-band areas take the header and footer colour, not the page default.
+  useLayoutEffect(() => {
+    if (preview) return;
+    const root = document.documentElement;
+    root.style.backgroundColor = appearance.ink;
+    return () => { root.style.backgroundColor = ""; };
+  }, [preview, appearance.ink]);
   const showHeader = visible("header");
 
   useLayoutEffect(() => {
@@ -38,10 +47,14 @@ export default function Homepage({ content, preview = false }) {
       page.style.setProperty("--nav-height", "0px");
       return;
     }
-    const measure = () => page.style.setProperty("--nav-height", header.offsetHeight + "px");
+    // Only the resting (unscrolled) height matters for the hero's top spacing.
+    const measure = () => {
+      if (page.classList.contains("ep-scrolled") && page.style.getPropertyValue("--nav-height")) return;
+      page.style.setProperty("--nav-height", header.offsetHeight + "px");
+    };
     measure();
     const observer = new ResizeObserver(measure);
-    observer.observe(header);
+    observer.observe(header, { box: "border-box" });
     return () => observer.disconnect();
   }, [showHeader]);
 
@@ -133,7 +146,7 @@ export default function Homepage({ content, preview = false }) {
               title={edit.backToTop}
               onClick={() => window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" })}
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6" /></svg>
+              <Icon name="arrow-up" />
             </button>
             <div className="ep-cursor" aria-hidden="true"><b /></div>
           </>

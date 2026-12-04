@@ -16,6 +16,10 @@ const app = express();
 
 app.disable("x-powered-by");
 
+// Behind a hosting proxy every request shares the proxy's IP unless it is trusted,
+// which would make all visitors share one rate-limit bucket.
+if (env.NODE_ENV === "production") app.set("trust proxy", 1);
+
 app.use(helmet());
 
 app.use(
@@ -69,7 +73,8 @@ app.use(cookieParser());
 
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 300,
+  // Bulk uploads cost 2-3 requests per file.
+  limit: 1000,
   standardHeaders: true,
   legacyHeaders: false,
 });

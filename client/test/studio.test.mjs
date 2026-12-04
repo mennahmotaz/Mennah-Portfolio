@@ -55,3 +55,22 @@ test("recover a completed asset when final response was lost",async()=>{
   },async()=>{calls.push("chunk");throw new TypeError("response lost");},async()=>{});
   assert.deepEqual(calls,["signature","chunk","recover"]);
 });
+test("delivery URLs convert unsupported formats and leave bundled assets alone",async()=>{
+  const {imageUrl,videoUrl,posterUrl}=await vite.ssrLoadModule("/src/services/mediaUrl.js");
+  const base="https://res.cloudinary.com/demo";
+  assert.equal(imageUrl("/editorial/camera.webp"),"/editorial/camera.webp");
+  assert.equal(imageUrl(base+"/image/upload/v1/a/b.heic"),base+"/image/upload/f_auto,q_auto,c_limit,w_2000/v1/a/b.heic");
+  assert.equal(videoUrl(base+"/video/upload/v1/a/b.mov"),base+"/video/upload/v1/a/b.mp4");
+  assert.equal(videoUrl(base+"/video/upload/v1/a/b.mp4"),base+"/video/upload/v1/a/b.mp4");
+  assert.equal(posterUrl(base+"/video/upload/v1/a/b.mp4"),base+"/video/upload/so_0/v1/a/b.jpg");
+});
+test("chosen icons survive validation and publication and render as font icons",async()=>{
+  const input=structuredClone(defaultPortfolioContent);
+  input.editorial.serviceIcons=["camera"];
+  input.editorial.focusItems=[{title:"Research",icon:"microscope",image:{}},{title:"Legacy",icon:"cap",image:{}}];
+  input.contact={...input.contact,socialLinks:[{platform:"custom",icon:"palette",label:"Mine",visible:true,url:"https://example.org",image:{}}]};
+  const model=new Portfolio({draft:portfolioContentSchema.parse(input)});
+  await model.validate();
+  const html=renderToStaticMarkup(createElement(Homepage,{content:model.toObject().draft}));
+  for(const name of ["camera","microscope","school","palette"]) assert.match(html,new RegExp('class="ti ti-'+name+'"'));
+});

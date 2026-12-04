@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Action, Detail, Lead, PlayIcon, Photo } from "../EditorialParts";
 
+import { imageUrl, posterUrl, videoUrl } from "../../../services/mediaUrl";
 import "./Films.css";
+
+function posterAsset(film) {
+  if (film.poster?.secureUrl) return film.poster;
+  const frame = posterUrl(film.video?.secureUrl);
+  return frame ? { secureUrl: frame, alt: film.title } : null;
+}
 
 function FilmStill({item}) {
   const container = useRef(null);
@@ -31,9 +38,9 @@ function FilmStill({item}) {
     };
   }, [item.video?.secureUrl]);
   return <div className="ep-film-still" ref={container}>
-    <Photo asset={item.poster}/>
+    <Photo asset={posterAsset(item)}/>
     {previewing && <video className={ready ? "ep-rolling" : ""} aria-hidden="true" muted playsInline autoPlay loop
-      src={item.video.secureUrl} onPlaying={() => setReady(true)} onError={() => setReady(false)}/>}
+      src={videoUrl(item.video.secureUrl)} onPlaying={() => setReady(true)} onError={() => setReady(false)}/>}
   </div>;
 }
 
@@ -89,14 +96,14 @@ export default function Films({ id, items, edit }) {
         >
           {film.video?.secureUrl ? (
             <video
-              src={film.video.secureUrl}
-              poster={film.poster?.secureUrl}
+              src={videoUrl(film.video.secureUrl)}
+              poster={imageUrl(posterAsset(film)?.secureUrl)}
               autoPlay
               controls
               playsInline
             />
           ) : (
-            <Photo asset={film.poster} />
+            <Photo asset={posterAsset(film)} />
           )}
           <p className="ep-meta">{[film.role, film.year].filter(Boolean).join(" • ")}</p>
           <p>{film.description}</p>

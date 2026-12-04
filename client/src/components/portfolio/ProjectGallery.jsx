@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { imageUrl } from "../../services/mediaUrl";
 
 export default function ProjectGallery({
   images = [],
@@ -54,7 +55,7 @@ export default function ProjectGallery({
       >
         <img
           key={activeImage.publicId || activeImage.secureUrl}
-          src={activeImage.secureUrl}
+          src={imageUrl(activeImage.secureUrl)}
           alt={activeImage.alt || title}
           loading="lazy"
           className="ep-slide h-full w-full object-cover select-none"

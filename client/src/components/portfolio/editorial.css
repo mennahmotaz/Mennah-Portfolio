@@ -90,12 +90,16 @@
 /* =========================================================
    Header (floats over the hero, turns solid on scroll)
    ========================================================= */
-.ep-header {
+/* Zero-height sticky slot: the header never takes space in the page flow,
+   so its size changing on scroll can't open a gap above or below the page. */
+.ep-header-slot {
   position: sticky;
   top: 0;
   z-index: 20;
-  height: auto;
-  margin-bottom: calc(var(--nav-height, 0px) * -1);
+  height: 0;
+}
+.ep-header {
+  position: relative;
   color: #f4e6d6;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -184,9 +188,8 @@
   min-width: 25px;
   min-height: 30px;
 }
-.ep-social svg {
-  width: clamp(16px, 1.75cqw, 26px);
-  height: clamp(16px, 1.75cqw, 26px);
+.ep-social ti-icon {
+  font-size: clamp(18px, 1.9cqw, 28px);
 }
 .ep-social a {
   transition: transform 0.35s cubic-bezier(0.18, 0.82, 0.2, 1), opacity 0.25s;
@@ -382,10 +385,9 @@
   place-items: center;
   font-style: normal;
 }
-.ep-action i svg,
-.ep-film i svg {
-  width: 1.15em;
-  height: 1.15em;
+.ep-action i ti-icon,
+.ep-film i ti-icon {
+  font-size: 1.25em;
 }
 .ep-action i {
   transform: translate(var(--mx, 0), var(--my, 0));
@@ -498,13 +500,12 @@
 .ep-services li:hover {
   transform: translateX(6px);
 }
-.ep-services li svg {
-  width: 1.9em;
-  height: 1.9em;
+.ep-services li ti-icon {
+  font-size: 1.9em;
   flex: none;
   transition: transform 0.5s cubic-bezier(0.18, 0.82, 0.2, 1);
 }
-.ep-services li:hover svg {
+.ep-services li:hover ti-icon {
   transform: rotate(-12deg) scale(1.12);
 }
 .ep-services .ep-label {
@@ -672,9 +673,8 @@
   background: color-mix(in srgb, var(--ink) 25%, transparent);
   backdrop-filter: blur(3px);
 }
-.ep-film i svg {
-  width: 1.4em;
-  height: 1.4em;
+.ep-film i ti-icon {
+  font-size: 1.4em;
 }
 .ep-empty {
   padding: 2em 0;
@@ -762,6 +762,8 @@
 .ep-footer {
   position: relative;
   isolation: isolate;
+  /* the slowly zooming background photo must not stretch the page below the footer */
+  overflow: clip;
   margin-top: -2.2cqw;
   padding: 7.2cqw var(--gutter) 2.4cqw;
   clip-path: polygon(0 4.8%, 4% 4.9%, 8% 5.3%, 12% 5.9%, 16% 6.7%, 20% 7.6%, 25% 8.8%, 30% 9.9%, 35% 10.9%, 40% 11.7%, 45% 12.2%, 50% 12.4%, 55% 12.2%, 60% 11.7%, 65% 10.9%, 70% 9.9%, 75% 8.8%, 80% 7.6%, 84% 6.7%, 88% 5.9%, 92% 5.3%, 96% 4.9%, 100% 4.8%, 100% 100%, 0 100%);
@@ -931,9 +933,8 @@
   pointer-events: none;
   transition: opacity 0.35s, transform 0.45s cubic-bezier(0.18, 0.82, 0.2, 1), background 0.25s, color 0.25s;
 }
-.ep-top svg {
-  width: 20px;
-  height: 20px;
+.ep-top ti-icon {
+  font-size: 22px;
 }
 .ep-show-top .ep-top {
   opacity: 1;
@@ -985,7 +986,6 @@
   font-family: var(--serif);
   font-size: clamp(64px, 9vw, 120px);
   line-height: 1;
-  animation: ep-fade-up 0.8s cubic-bezier(0.18, 0.82, 0.2, 1) 0.1s backwards;
 }
 .ep-intro-line {
   display: block;

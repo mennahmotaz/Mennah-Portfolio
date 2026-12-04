@@ -1,3 +1,4 @@
+import Loader from "../components/Loader";
 import useTabIcon from "../hooks/useTabIcon";
 import { useEffect, useState } from "react";
 import { portfolioAPI } from "../services/api";
@@ -21,11 +22,7 @@ export default function PublicPortfolio() {
   }, []);
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#E8D7C5]">
-        Loading Portfolio...
-      </div>
-    );
+    return <Loader />;
   }
 
   if (!content) {
