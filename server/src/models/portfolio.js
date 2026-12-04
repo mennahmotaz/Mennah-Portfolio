@@ -210,12 +210,17 @@ const skillSchema = new Schema(
    CONTACT
 ========================================= */
 
+const socialLinkSchema = new Schema({
+  label:String, platform:String, url:String, visible:Boolean, image:assetSchema
+}, {_id:false});
 const contactSchema = new Schema(
   {
     heading: { type: String, default: "" },
     description: { type: String, default: "" },
     email: { type: String, default: "" },
     location: { type: String, default: "" },
+    phone: {type:String,default:""},
+    socialLinks: {type:[socialLinkSchema],default:undefined},
     behance: { type: String, default: "" },
     youtube: { type: String, default: "" },
     linkedin: { type: String, default: "" },
@@ -240,6 +245,7 @@ const editorialSchema = new Schema({
 
 const contentSchema = new Schema(
   {
+    sectionOrder: {type:[String],default:undefined},
     editorial: { type: editorialSchema, default: () => ({}) },
     profile: {
       type: profileSchema,

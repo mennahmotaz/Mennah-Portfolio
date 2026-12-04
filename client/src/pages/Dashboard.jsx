@@ -1,9 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
+import { focusPreviewTarget } from "../components/dashboard/previewTargets";
+import {resetUploads} from "../services/uploadQueue";
 import Sidebar from "../components/dashboard/Sidebar";
 import Topbar from "../components/dashboard/Topbar";
 import Editor from "../components/dashboard/Editor";
 import MobilePreview from "../components/dashboard/MobilePreview";
+import UploadActivity from "../components/dashboard/UploadActivity";
 import MediaLibrary from "../components/dashboard/MediaLibrary";
 import { portfolioAPI } from "../services/api";
 
@@ -13,6 +16,13 @@ export default function Dashboard({ admin, onLogout }) {
   const [editorLayout, setEditorLayout] = useState(null);
   const [activeTab, setActiveTab] = useState("overview");
 
+  const editorRef=useRef(null);
+  const [selection,setSelection]=useState(null);
+  function pick(target) {
+    setActiveTab(target.split(":")[0]);
+    setSelection({target});
+  }
+  useEffect(()=>{ if(selection) focusPreviewTarget(editorRef.current, selection.target); },[selection]);
   const [draftVersion, setDraftVersion] = useState(0);
   const [publishedVersion, setPublishedVersion] = useState(0);
 
@@ -137,6 +147,8 @@ export default function Dashboard({ admin, onLogout }) {
     }
   };
 
+  useEffect(()=>()=>resetUploads(),[]);
+
   const handleLogout = async () => {
     await onLogout();
   };
@@ -210,12 +222,13 @@ export default function Dashboard({ admin, onLogout }) {
           </div>
         )}
 
+        {activeTab!=="media" && <UploadActivity onOpen={()=>setActiveTab("media")}/>}
         <main className="p-5 md:p-8">
           {activeTab === "media" ? (
             <MediaLibrary />
           ) : (
             <div className="grid grid-cols-1 2xl:grid-cols-[minmax(0,1fr)_380px] gap-8 items-start">
-              <section className="min-w-0">
+              <section ref={editorRef} className="min-w-0">
                 <Editor
                   layout={editorLayout}
                   onLayoutChange={setEditorLayout}
@@ -226,7 +239,7 @@ export default function Dashboard({ admin, onLogout }) {
               </section>
 
               <aside className="2xl:sticky 2xl:top-6">
-                <MobilePreview content={content} />
+                <MobilePreview content={content} onPick={pick} />
               </aside>
             </div>
           )}

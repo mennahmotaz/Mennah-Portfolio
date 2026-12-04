@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { mediaAPI } from "../../services/mediaAPI";
+
+import {enqueue, getUploads, watchUploads, clearFinished, retryUpload} from "../../services/uploadQueue";
 
 function formatBytes(bytes = 0) {
   if (bytes < 1024 * 1024) {
@@ -21,7 +23,7 @@ export default function MediaLibrary({
 
   const [media, setMedia] = useState([]);
   const [filter, setFilter] = useState(resourceType);
-  const [uploads, setUploads] = useState([]);
+  const uploads = useSyncExternalStore(watchUploads,getUploads);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [deleting, setDeleting] = useState(null);
@@ -50,58 +52,14 @@ export default function MediaLibrary({
     loadMedia();
   }, [loadMedia]);
 
-  const handleUpload = async (event) => {
-    const files = Array.from(event.target.files || []);
-
-    event.target.value = "";
-
-    for (const file of files) {
-      const id = `${Date.now()}-${file.name}`;
-
-      setUploads((current) => [
-        {
-          id,
-          name: file.name,
-          progress: 0,
-          status: "uploading",
-          error: "",
-        },
-        ...current,
-      ]);
-
-      try {
-        await mediaAPI.upload(file, (progress) => {
-          setUploads((current) =>
-            current.map((item) =>
-              item.id === id ? { ...item, progress } : item,
-            ),
-          );
-        });
-
-        setUploads((current) =>
-          current.map((item) =>
-            item.id === id
-              ? { ...item, progress: 100, status: "success" }
-              : item,
-          ),
-        );
-
-        await loadMedia();
-      } catch (err) {
-        setUploads((current) =>
-          current.map((item) =>
-            item.id === id
-              ? {
-                  ...item,
-                  status: "error",
-                  error: err.message,
-                }
-              : item,
-          ),
-        );
-      }
-    }
-  };
+  useEffect(() => {
+    window.addEventListener("portfolio-media-ready",loadMedia);
+    return ()=>window.removeEventListener("portfolio-media-ready",loadMedia);
+  },[loadMedia]);
+  function handleUpload(event) {
+    enqueue(Array.from(event.target.files || []));
+    event.target.value="";
+  }
 
   const handleDelete = async (item) => {
     const confirmed = window.confirm(`Delete ${item.publicId} permanently?`);
@@ -199,12 +157,12 @@ export default function MediaLibrary({
       <div className="grid grid-cols-2 gap-3">
         <div className="rounded-xl bg-white border border-[#24251D]/10 p-4">
           <p className="text-xs text-[#737660]">Maximum Image Size</p>
-          <p className="text-xl font-semibold mt-2">10 MB</p>
+          <p className="text-xl font-semibold mt-2">100 MB</p>
         </div>
 
         <div className="rounded-xl bg-white border border-[#24251D]/10 p-4">
           <p className="text-xs text-[#737660]">Maximum Video Size</p>
-          <p className="text-xl font-semibold mt-2">80 MB</p>
+          <p className="text-xl font-semibold mt-2">1 GB</p>
         </div>
       </div>
 
@@ -216,10 +174,10 @@ export default function MediaLibrary({
             <h3 className="font-semibold text-sm">Upload Activity</h3>
 
             <button
-              onClick={() => setUploads([])}
+              onClick={clearFinished}
               className="text-xs text-[#737660]"
             >
-              Clear
+              Clear finished
             </button>
           </div>
 
@@ -236,7 +194,7 @@ export default function MediaLibrary({
                     ? "Completed"
                     : upload.status === "error"
                       ? "Failed"
-                      : `${upload.progress}%`}
+                      : `${upload.status} · ${upload.progress}%`}
                 </span>
               </div>
 
@@ -250,7 +208,7 @@ export default function MediaLibrary({
               </div>
 
               {upload.error && (
-                <p className="text-xs text-red-600 mt-2">{upload.error}</p>
+                <p className="text-xs text-red-600 mt-2">{upload.error} {upload.canRetry && <button onClick={()=>retryUpload(upload.id)}>Retry</button>}</p>
               )}
             </div>
           ))}

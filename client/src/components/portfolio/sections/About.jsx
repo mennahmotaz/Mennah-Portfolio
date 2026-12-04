@@ -5,11 +5,11 @@ import "./About.css";
 export default function About({ id, about, edit }) {
   const asset = edit.aboutImage;
   const selected = asset?.secureUrl;
-  const local = selected && /^\/editorial\/[a-z0-9_-]+\.webp$/i.test(selected);
+  const bundled = selected === "/editorial/studio.webp";
   const portrait = selected && {
     ...asset,
-    secureUrl: local && selected !== "/editorial/studio.webp" ? selected : referencePortrait,
-    alt: local && selected !== "/editorial/studio.webp" ? asset.alt : "Art director in her studio",
+    secureUrl: bundled ? referencePortrait : selected,
+    alt: bundled ? "Art director in her studio" : asset.alt,
   };
 
   return (
@@ -20,11 +20,11 @@ export default function About({ id, about, edit }) {
         <PalmFrond className="about-palm-right" leaflets={20} />
       </div>
       <div className="about-arch">
-        <Photo asset={portrait} />
+        <Photo editTarget="editorial:aboutImage" asset={portrait} />
       </div>
-      <Lead label={edit.aboutLabel} heading={about.heading} intro={about.description} />
-      <div className="about-services">
-        <p className="ep-label">{edit.servicesLabel}</p>
+      <Lead targets={["editorial:aboutLabel","about:heading","about:description"]} label={edit.aboutLabel} heading={about.heading} intro={about.description} />
+      <div data-edit="editorial:services" className="about-services">
+        <p data-edit="editorial:servicesLabel" className="ep-label">{edit.servicesLabel}</p>
         <ul>
           {(edit.services || []).filter(Boolean).map((service, index) => (
             <li key={index}><ServiceIcon index={index} /><span>{service}</span></li>

@@ -15,21 +15,21 @@ const referenceImages = new Map([
 
 export default function Process({ content, edit, visible, id }) {
   const [open, setOpen] = useState(false);
-  const images = [edit.processOne, edit.processTwo, edit.processThree]
+  const images = ["processOne","processTwo","processThree"].map(key=>({...edit[key],key}))
     .filter(asset => asset?.secureUrl)
     .map(asset => ({ ...asset, secureUrl: referenceImages.get(asset.secureUrl) || asset.secureUrl }));
   return (
     <section className="process-editorial" id={id}>
       {visible("process") && (
         <>
-          <Lead label={edit.processLabel} heading={edit.processHeading}>
+          <Lead targets={["editorial:processLabel","editorial:processHeading"]} label={edit.processLabel} heading={edit.processHeading}>
             {!!content.process.length && (
-              <Action onClick={() => setOpen(true)}>{edit.processAction}</Action>
+              <Action editTarget="process" onClick={() => setOpen(true)}>{edit.processAction}</Action>
             )}
           </Lead>
           {images.length > 0 && (
             <div className="process-frames" style={{ "--frame-count": images.length }}>
-              {images.map((asset, index) => <Photo key={index} asset={asset} />)}
+              {images.map((asset, index) => <Photo editTarget={"editorial:"+asset.key} key={index} asset={asset} />)}
             </div>
           )}
         </>

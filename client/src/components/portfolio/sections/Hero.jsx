@@ -15,7 +15,7 @@ export default function Hero({ profile, edit, id, showWork }) {
     <section className={"ep-hero" + (edit.heroImage?.secureUrl ? " ep-hero-framed" : "")} id={id("hero")} data-spy>
       {edit.heroImage?.secureUrl && (
         <div className="ep-hero-window">
-          <Photo className="ep-hero-image" asset={edit.heroImage} eager />
+          <Photo editTarget="editorial:heroImage" className="ep-hero-image" asset={edit.heroImage} eager />
           <span className="ep-focus-marks" aria-hidden="true"><i /><i /><i /><i /></span>
         </div>
       )}
@@ -33,13 +33,13 @@ export default function Hero({ profile, edit, id, showWork }) {
             </span>
           ))}
         </h1>
-        <p className="ep-roles">
+        <p data-edit="profile:role" className="ep-roles">
           {roles.map((r, i) => (
             <span key={i}>{r}</span>
           ))}
         </p>
-        <p className="ep-intro">{profile.introduction}</p>
-        {showWork && <Action href={"#" + id("projects")}>{edit.heroAction}</Action>}
+        <p data-edit="profile:introduction" className="ep-intro">{profile.introduction}</p>
+        {showWork && <Action editTarget="editorial:heroAction" href={"#" + id("projects")}>{edit.heroAction}</Action>}
       </div>
     </section>
   );

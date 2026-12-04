@@ -61,7 +61,7 @@ export default function HomepageEditor({ content, onChange, layout, onLayoutChan
     <EditorLabels layout={layout} onChange={onLayoutChange}/>
     {layout.groups.map(group => <details key={group.key} className="bg-white p-4 rounded-xl">
       <summary className="cursor-pointer font-medium">{group.title}</summary>
-      <div className="grid gap-4 mt-4">{group.fields.map(renderField)}</div>
+      <div className="grid gap-4 mt-4">{group.fields.map(field => <div key={field.key} data-control={field.key}>{renderField(field)}</div>)}</div>
     </details>)}
   </div>;
 }

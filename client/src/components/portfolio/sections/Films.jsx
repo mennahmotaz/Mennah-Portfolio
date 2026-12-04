@@ -43,13 +43,13 @@ export default function Films({ id, items, edit }) {
   const film = items.find((item, i) => (item._id ?? i) === playing);
   return (
     <section id={id} className="ep-band ep-films film-editorial" data-spy>
-      <Lead
+      <Lead targets={["editorial:filmsLabel","editorial:filmsHeading","editorial:filmsIntro"]}
         label={edit.filmsLabel}
         heading={edit.filmsHeading}
         intro={edit.filmsIntro}
       >
         {items.length > 0 && (
-          <Action
+          <Action editTarget="editorial:filmsAction"
             onClick={() => {
               if (items.length > 2) setExpanded(true);
               else setPlaying(items[0]._id ?? 0);
@@ -62,14 +62,14 @@ export default function Films({ id, items, edit }) {
       <div className="ep-film-grid">
         {(expanded ? items : items.slice(0, 2)).map((item, i) => (
           <button
-            className="ep-film"
+            data-edit={"films::"+i+":title"} className="ep-film"
             key={item._id ?? i}
             aria-label={
               (item.video?.secureUrl ? edit.playLabel + " " : "") + item.title
             }
             onClick={() => setPlaying(item._id ?? i)}
           >
-            <FilmStill item={item} />
+            <div className="contents" data-edit={"films::"+i+":poster"}><FilmStill item={item} /></div>
             <span>
               <strong>{item.title}</strong>
               <small>

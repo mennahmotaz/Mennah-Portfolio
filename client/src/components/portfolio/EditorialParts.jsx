@@ -1,4 +1,4 @@
-import { socialIcons } from "./socialIcons";
+import { platforms, socialRows } from "./platforms";
 import { useEffect, useMemo, useRef } from "react";
 import { frondPaths } from "./palm";
 import { external } from "./external";
@@ -57,10 +57,11 @@ export function PalmFrond({ className = "", leaflets = 30, ...rest }) {
   );
 }
 
-export function Photo({ asset, eager = false, className = "" }) {
+export function Photo({ asset, eager = false, className = "", editTarget }) {
   return asset?.secureUrl ? (
     <img
       className={className}
+      data-edit={editTarget}
       src={asset.secureUrl}
       alt={asset.alt || ""}
       loading={eager ? "eager" : "lazy"}
@@ -69,7 +70,7 @@ export function Photo({ asset, eager = false, className = "" }) {
     />
   ) : null;
 }
-export function Action({ children, href, onClick }) {
+export function Action({ children, href, onClick, editTarget }) {
   if (!children) return null;
   const inner = (
     <>
@@ -78,21 +79,21 @@ export function Action({ children, href, onClick }) {
     </>
   );
   return href ? (
-    <a className="ep-action" href={href}>
+    <a data-edit={editTarget} className="ep-action" href={href}>
       {inner}
     </a>
   ) : (
-    <button className="ep-action" onClick={onClick}>
+    <button data-edit={editTarget} className="ep-action" onClick={onClick}>
       {inner}
     </button>
   );
 }
-export function Lead({ label, heading, intro, children }) {
+export function Lead({ label, heading, intro, children, targets = [] }) {
   return (
     <div className="ep-lead">
-      <p className="ep-label">{label}</p>
-      <h2>{heading}</h2>
-      {intro && <p>{intro}</p>}
+      <p data-edit={targets[0]} className="ep-label">{label}</p>
+      <h2 data-edit={targets[1]}>{heading}</h2>
+      {intro && <p data-edit={targets[2]}>{intro}</p>}
       {children}
     </div>
   );
@@ -100,15 +101,15 @@ export function Lead({ label, heading, intro, children }) {
 export function Socials({ contact, showAll = false, only }) {
   return (
     <div className="ep-social">
-      {Object.entries(socialIcons).filter(([key]) => !only || only.includes(key)).map(([key, icon]) => {
-        const href = external(contact?.[key]);
-        const mark = <svg viewBox={icon.viewBox} fill="currentColor" aria-hidden="true"><path d={icon.path} /></svg>;
-        if (href) return (
-          <a key={key} href={href} aria-label={icon.label} title={icon.label} target="_blank" rel="noreferrer">{mark}</a>
-        );
-        return showAll && (
-          <span key={key} role="img" aria-label={icon.label} title={icon.label}>{mark}</span>
-        );
+      {socialRows(contact).map((row,i) => {
+        if (!row.visible || (only && !only.includes(row.platform))) return null;
+        const icon=platforms[row.platform] || platforms.custom, href=external(row.url);
+        const label=row.label || icon.label;
+        const mark=row.image?.secureUrl ? <img alt="" src={row.image.secureUrl} width="18" height="18"/> :
+          <svg viewBox={icon.viewBox} fill={icon.stroke?"none":"currentColor"} stroke={icon.stroke?"currentColor":undefined}
+            strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icon.path}/></svg>;
+        return href ? <a data-edit={"contact:socialLinks:"+i} key={i} href={href} aria-label={label} title={label} target="_blank" rel="noreferrer">{mark}</a> :
+          showAll && <span data-edit={"contact:socialLinks:"+i} key={i} role="img" aria-label={label} title={label}>{mark}</span>;
       })}
     </div>
   );

@@ -1274,3 +1274,7 @@
 @keyframes ep-darkroom {from {transform:scale(1.1);filter:saturate(.35) brightness(.7);}to{transform:none;}}
 @keyframes ep-plate-develop {from {clip-path:inset(0 0 94%);transform:translateY(10px);}to {clip-path:inset(0);transform:none;}}
 @keyframes ep-caption-in {from {opacity:0;transform:translateY(10px);}to {opacity:1;transform:none;}}
+.ep-header .ep-social,.ep-footer .ep-social { flex-wrap:wrap; }
+.ep-social img { width:1.2em; height:1.2em; object-fit:contain; }
+.ep-footer address a { overflow-wrap:anywhere; text-underline-offset:.2em; }
+.ep-footer address a:hover { text-decoration:underline; }

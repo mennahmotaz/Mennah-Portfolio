@@ -31,7 +31,7 @@ export const requireAdmin = async (req, res, next) => {
     }
 
     const admin = await Admin.findById(decoded.sub).select(
-      "_id email isActive",
+      "_id email isActive sessionVersion",
     );
 
     if (!admin || !admin.isActive) {
@@ -43,6 +43,10 @@ export const requireAdmin = async (req, res, next) => {
       });
     }
 
+    if ((decoded.sv ?? 0) !== (admin.sessionVersion ?? 0)) {
+      clearAuthCookie(res);
+      return res.status(401).json({success:false,message:"Session expired"});
+    }
     req.admin = {
       id: admin._id.toString(),
       email: admin.email,

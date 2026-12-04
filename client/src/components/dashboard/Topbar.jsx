@@ -10,6 +10,7 @@ export default function Topbar({
 }) {
   const titles = {
     editorial: "Homepage layout",
+    password: "Account security",
     overview: "Overview",
     profile: "Profile Information",
     about: "About Section",

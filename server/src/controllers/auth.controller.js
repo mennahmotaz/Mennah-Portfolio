@@ -53,15 +53,7 @@ export const login = async (req, res) => {
   admin.lastLoginAt = new Date();
   await admin.save();
 
-  const token = jwt.sign({ role: "admin" }, env.JWT_SECRET, {
-    subject: admin._id.toString(),
-    expiresIn: env.JWT_EXPIRES_IN,
-    issuer: "mennah-portfolio",
-    audience: "mennah-portfolio-admin",
-    algorithm: "HS256",
-  });
-
-  setAuthCookie(res, token);
+  issueSession(res, admin);
 
   return res.status(200).json({
     success: true,
@@ -90,3 +82,33 @@ export const getCurrentAdmin = (req, res) => {
     admin: req.admin,
   });
 };
+
+function issueSession(res, admin) {
+  const token = jwt.sign({ role: "admin", sv: admin.sessionVersion ?? 0 }, env.JWT_SECRET, {
+    subject: admin._id.toString(),
+    expiresIn: env.JWT_EXPIRES_IN,
+    issuer: "mennah-portfolio",
+    audience: "mennah-portfolio-admin",
+    algorithm: "HS256",
+  });
+
+  setAuthCookie(res, token);
+}
+
+export async function changePassword(req, res) {
+  const parsed = z.object({
+    currentPassword:z.string().min(1).max(128),
+    newPassword:z.string().min(12).refine(value=>Buffer.byteLength(value)<=72,"Maximum 72 UTF-8 bytes"),
+  }).strict().safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({message:"Use at least 12 characters and at most 72 UTF-8 bytes."});
+  const {currentPassword,newPassword}=parsed.data;
+  const admin=await Admin.findById(req.admin.id).select("+passwordHash");
+  if (!admin?.isActive || !await bcrypt.compare(currentPassword,admin.passwordHash))
+    return res.status(403).json({message:"Current password is incorrect."});
+  if (await bcrypt.compare(newPassword,admin.passwordHash)) return res.status(400).json({message:"Choose a different new password."});
+  const updated=await Admin.findOneAndUpdate({_id:admin.id,isActive:true,passwordHash:admin.passwordHash},
+    {$set:{passwordHash:await bcrypt.hash(newPassword,12)},$inc:{sessionVersion:1}},{new:true});
+  if (!updated) return res.status(409).json({message:"Account changed. Sign in again."});
+  issueSession(res,updated);
+  return res.set("Cache-Control","no-store").json({success:true});
+}

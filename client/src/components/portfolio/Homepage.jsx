@@ -1,4 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment } from "react";
+import { bands, sectionOrder } from "./studioLayout";
 import Education from "./chapters/Education";
 import Achievements from "./chapters/Achievements";
 import Intro from "./sections/Intro";
@@ -86,6 +88,16 @@ export default function Homepage({ content, preview = false }) {
     screen.scrollTo({ top: screen.scrollTop + target.getBoundingClientRect().top - screen.getBoundingClientRect().top - offset });
   }
 
+  const order = sectionOrder(content.sectionOrder);
+  const render = {
+    hero: <div className="ep-mast"><Hero {...{profile,edit,id}} showWork={visible("projects")}/></div>,
+    about: <About id={id("about")} {...{about,edit}}/>,
+    projects: <Portfolio id={id("projects")} items={content.projects} edit={edit}/>,
+    films: <Films id={id("films")} items={content.films} edit={edit}/>,
+    education: <Education {...{edit,visible,id}}/>,
+    achievements: <Achievements {...{edit,visible,id}}/>,
+    contact: <Footer id={id("contact")} {...{contact,edit}}/>,
+  };
   const style = Object.fromEntries(Object.entries(appearance).map(([key, value]) => ["--" + key, value]));
   return (
     <div className="ep-shell" id={id("top")} style={style}>
@@ -95,19 +107,10 @@ export default function Homepage({ content, preview = false }) {
         onClick={preview ? navigatePreview : undefined}
       >
         {intro && <Intro mark={edit.mark} onDone={() => setIntro(false)} />}
-        {showHeader && <Header {...{ edit, visible, contact, id, preview }} />}
-        <div className="ep-mast">
-          {visible("hero") && <Hero {...{ profile, edit, id }} showWork={visible("projects")} />}
-        </div>
-        {visible("about") && <About id={id("about")} {...{ about, edit }} />}
-        {visible("projects") && <Portfolio id={id("projects")} items={content.projects} edit={edit} />}
-        {visible("films") && <Films id={id("films")} items={content.films} edit={edit} />}
-        {["process", "skills", "experience"].some(visible) && (
-          <Process id={id("process")} {...{ content, edit, visible }} />
-        )}
-        {visible("education") && <Education {...{ edit, visible, id }} />}
-        {visible("achievements") && <Achievements {...{ edit, visible, id }} />}
-        {visible("contact") && <Footer id={id("contact")} {...{ contact, edit }} />}
+        {showHeader && <Header {...{ edit, visible, contact, id, preview, order }} />}
+        {bands(order.filter(visible)).map(group => <Fragment key={group.join("-")}>
+          {render[group[0]] ?? <Process id={id(group[0])} content={content} edit={edit} visible={key=>group.includes(key)}/>}
+        </Fragment>)}
         {!preview && (
           <>
             <button

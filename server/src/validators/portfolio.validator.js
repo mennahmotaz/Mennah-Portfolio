@@ -92,6 +92,8 @@ const editorialSchema = z.object({
   ...Object.fromEntries(Object.entries(mediaDefaults).map(([key, value]) => [key, assetSchema.removeDefault().refine(asset => asset.resourceType === "image").prefault(value)]))
 });
 export const portfolioContentSchema = z.object({
+  sectionOrder: z.array(z.enum(["hero","about","projects","films","process","skills","experience","education","achievements","contact"]))
+    .max(10).refine(rows=>new Set(rows).size===rows.length,"Duplicate section").optional(),
   editorial: editorialSchema.prefault({}),
   profile: z
     .object({
@@ -157,6 +159,9 @@ export const portfolioContentSchema = z.object({
       description: text(5000),
       email: z.union([z.string().email(), z.literal("")]).default(""),
       location: text(200),
+      phone:z.string().max(40).regex(/^(?:$|[+()0-9 .-]*[0-9][+()0-9 .-]*)$/).default(""),
+      socialLinks:z.array(z.object({platform:text(80),label:text(100),visible:z.boolean().default(true),
+        url:z.union([z.string().url().max(2048).regex(/^https?:\/\//i),z.literal("")]),image:chapterImage})).max(100).optional(),
       behance: urlOrEmpty,
       youtube: urlOrEmpty,
       linkedin: urlOrEmpty,

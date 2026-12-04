@@ -1,9 +1,13 @@
+import PasswordSettings from "./PasswordSettings";
+import SectionLayout from "./SectionLayout";
+import SocialEditor from "./SocialEditor";
 import HomepageEditor from "./HomepageEditor";
 import MediaPicker from "./MediaPicker";
 import ProjectMediaEditor from "./ProjectMediaEditor";
 
 function Field({
   label,
+  control,
   value,
   onChange,
   type = "text",
@@ -38,7 +42,7 @@ function Field({
   const className =
     "w-full rounded-xl border border-[#24251D]/10 bg-[#F8F6F1] px-4 py-3 text-sm text-[#24251D] outline-none focus:border-[#B58D70] transition";
   return (
-    <label className="block space-y-2">
+    <label data-control={control} className="block space-y-2">
       <span className="text-sm font-medium text-[#24251D]">{label}</span>
 
       {choices ? (
@@ -131,7 +135,7 @@ function ListEditor({
 
       {items.map((item, index) => (
         <div
-          key={item._id || index}
+          data-row={index} key={item._id || index}
           className="rounded-2xl bg-white border border-[#24251D]/10 p-5 space-y-5"
         >
           <div className="flex items-center justify-between">
@@ -150,7 +154,7 @@ function ListEditor({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {fields.map((field) => (
               <div
-                key={field.key}
+                data-control={field.key} key={field.key}
                 className={field.full ? "md:col-span-2" : ""}
               >
                 <Field
@@ -290,20 +294,20 @@ export default function Editor({ activeTab, content, onChange, layout, onLayoutC
 
         <Field
           label="Full Name"
-          value={content.profile?.name}
+          control="name" value={content.profile?.name}
           onChange={(v) => updateGroup("profile", "name", v)}
         />
 
         <Field
           label="Professional Role"
-          value={content.profile?.role}
+          control="role" value={content.profile?.role}
           onChange={(v) => updateGroup("profile", "role", v)}
         />
 
         <Field
           label="Introduction"
           multiline
-          value={content.profile?.introduction}
+          control="introduction" value={content.profile?.introduction}
           onChange={(v) => updateGroup("profile", "introduction", v)}
         />
       </div>
@@ -317,14 +321,14 @@ export default function Editor({ activeTab, content, onChange, layout, onLayoutC
 
         <Field
           label="Heading"
-          value={content.about?.heading}
+          control="heading" value={content.about?.heading}
           onChange={(v) => updateGroup("about", "heading", v)}
         />
 
         <Field
           label="Description"
           multiline
-          value={content.about?.description}
+          control="description" value={content.about?.description}
           onChange={(v) => updateGroup("about", "description", v)}
         />
       </div>
@@ -497,89 +501,38 @@ export default function Editor({ activeTab, content, onChange, layout, onLayoutC
 
         <Field
           label="Heading"
-          value={content.contact?.heading}
+          control="heading" value={content.contact?.heading}
           onChange={(v) => updateGroup("contact", "heading", v)}
         />
 
         <Field
           label="Description"
           multiline
-          value={content.contact?.description}
+          control="description" value={content.contact?.description}
           onChange={(v) => updateGroup("contact", "description", v)}
         />
 
         <Field
           label="Email"
           type="email"
-          value={content.contact?.email}
+          control="email" value={content.contact?.email}
           onChange={(v) => updateGroup("contact", "email", v)}
         />
 
         <Field
           label="Location"
-          value={content.contact?.location}
+          control="location" value={content.contact?.location}
           onChange={(v) => updateGroup("contact", "location", v)}
         />
 
-        <Field
-          label="LinkedIn URL"
-          type="url"
-          value={content.contact?.linkedin}
-          onChange={(v) => updateGroup("contact", "linkedin", v)}
-        />
-
-        <Field
-          label="Behance URL" value={content.contact?.behance} onChange={v => updateGroup("contact", "behance", v)} />
-        <Field label="YouTube URL" value={content.contact?.youtube} onChange={v => updateGroup("contact", "youtube", v)} />
-        <Field
-          label="Instagram URL"
-          type="url"
-          value={content.contact?.instagram}
-          onChange={(v) => updateGroup("contact", "instagram", v)}
-        />
+        <Field label="Phone number" type="tel" control="phone" value={content.contact?.phone} onChange={v=>updateGroup("contact","phone",v)} />
+        <SocialEditor contact={content.contact} onChange={links=>updateGroup("contact","socialLinks",links)}/>
       </div>
     );
   }
 
-  if (activeTab === "visibility") {
-    const labels = {
-      header: "Header", hero: "Hero", skills: "Skills",
-      about: "About",
-      projects: "Projects",
-      films: "Films",
-      process: "Process",
-      experience: "Experience",
-      education: "Education",
-      achievements: "Achievements",
-      contact: "Contact",
-    };
-
-    return (
-      <div className="space-y-5">
-        <h2 className="text-xl font-semibold">Section Visibility</h2>
-
-        <p className="text-sm text-[#737660]">
-          Choose which existing sections appear on your public portfolio.
-        </p>
-
-        {Object.entries(labels).map(([key, label]) => (
-          <label
-            key={key}
-            className="flex items-center justify-between rounded-xl bg-white p-4 border border-[#24251D]/10"
-          >
-            <span className="text-sm font-medium">{label}</span>
-
-            <input
-              type="checkbox"
-              checked={content.sections?.[key] !== false}
-              onChange={(e) => updateGroup("sections", key, e.target.checked)}
-              className="h-5 w-5 accent-[#737660]"
-            />
-          </label>
-        ))}
-      </div>
-    );
-  }
+  if (activeTab === "password") return <PasswordSettings />;
+  if (activeTab === "visibility") return <SectionLayout {...{content,onChange}} />;
 
   if (activeTab === "appearance") {
     const colors = [

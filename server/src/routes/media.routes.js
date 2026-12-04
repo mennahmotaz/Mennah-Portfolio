@@ -4,7 +4,7 @@ import { requireAdmin } from "../middleware/auth.middleware.js";
 
 import {
   createUploadSignature,
-  completeUpload,
+  completeUpload, recoverUpload,
   getMediaLibrary,
   deleteMedia,
 } from "../controllers/media.controller.js";
@@ -15,6 +15,7 @@ router.use(requireAdmin);
 
 router.post("/signature", createUploadSignature);
 
+router.post("/recover", recoverUpload);
 router.post("/complete", completeUpload);
 
 router.get("/", getMediaLibrary);

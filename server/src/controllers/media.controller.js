@@ -10,8 +10,8 @@ import Portfolio from "../models/portfolio.js";
 
 const MEDIA_FOLDER = "mennah-portfolio";
 
-const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
-const MAX_VIDEO_SIZE = 80 * 1024 * 1024;
+const MAX_IMAGE_SIZE = 100 * 1024 * 1024;
+const MAX_VIDEO_SIZE = 1024 * 1024 * 1024;
 
 /* =========================================
    RECURSIVE ASSET REFERENCE CHECK
@@ -64,7 +64,16 @@ export const createUploadSignature = async (req, res) => {
   }
 
   const timestamp = Math.floor(Date.now() / 1000);
-  const publicId = `${MEDIA_FOLDER}/${randomUUID()}`;
+  const previous = req.body.publicId;
+  if (previous !== undefined && (typeof previous !== "string" || !previous.startsWith(MEDIA_FOLDER + "/"))) {
+    return res.status(400).json({message:"Invalid upload session"});
+  }
+  const expiresAt = new Date(Date.now() + 7 * 86400000);
+  const publicId = previous ?? `${MEDIA_FOLDER}/${randomUUID()}`;
+  if (previous) {
+    const pending = await Media.findOneAndUpdate({publicId,resourceType,createdBy:req.admin.id,status:"pending",expiresAt:{$gt:new Date()}},{$set:{expiresAt}});
+    if (!pending) return res.status(404).json({message:"Upload session expired"});
+  }
 
   const signedParams = {
     timestamp,
@@ -77,12 +86,12 @@ export const createUploadSignature = async (req, res) => {
     process.env.CLOUDINARY_API_SECRET,
   );
 
-  await Media.create({
+  if (!previous) await Media.create({
     publicId,
     resourceType,
     createdBy: req.admin.id,
     status: "pending",
-    expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+    expiresAt,
   });
 
   return res.status(200).json({
@@ -101,7 +110,10 @@ export const createUploadSignature = async (req, res) => {
    COMPLETE UPLOAD
 ========================================= */
 
-export const completeUpload = async (req, res) => {
+export const completeUpload = (req,res) => finishUpload(req,res,false);
+// A lost final response can be recovered from Cloudinary's authenticated Admin API.
+export const recoverUpload = (req,res) => finishUpload(req,res,true);
+async function finishUpload(req, res, recover) {
   ensureCloudinaryConfigured();
 
   const { publicId, version, signature, resourceType } = req.body;
@@ -111,9 +123,7 @@ export const completeUpload = async (req, res) => {
   if (
     typeof publicId !== "string" ||
     !publicId.startsWith(`${MEDIA_FOLDER}/`) ||
-    typeof signature !== "string" ||
-    !Number.isSafeInteger(versionNumber) ||
-    versionNumber <= 0 ||
+    (!recover && (typeof signature !== "string" || !Number.isSafeInteger(versionNumber) || versionNumber <= 0)) ||
     !["image", "video"].includes(resourceType)
   ) {
     return res.status(400).json({
@@ -126,8 +136,7 @@ export const completeUpload = async (req, res) => {
     publicId,
     resourceType,
     createdBy: req.admin.id,
-    status: "pending",
-    expiresAt: { $gt: new Date() },
+    $or: [{status:"ready"}, {status:"pending", expiresAt:{ $gt:new Date() }}],
   });
 
   if (!pendingMedia) {
@@ -137,7 +146,8 @@ export const completeUpload = async (req, res) => {
     });
   }
 
-  const validSignature = cloudinary.utils.verify_api_response_signature(
+  if (pendingMedia.status === "ready") return res.json({success:true,asset:pendingMedia});
+  const validSignature = recover || cloudinary.utils.verify_api_response_signature(
     publicId,
     versionNumber,
     signature,
@@ -170,7 +180,7 @@ export const completeUpload = async (req, res) => {
   if (
     resource.public_id !== publicId ||
     resource.resource_type !== resourceType ||
-    Number(resource.version) !== versionNumber
+    (!recover && Number(resource.version) !== versionNumber)
   ) {
     return res.status(400).json({
       success: false,

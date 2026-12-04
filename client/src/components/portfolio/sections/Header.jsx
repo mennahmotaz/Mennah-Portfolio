@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Socials } from "../EditorialParts";
 
-export default function Header({ edit, visible, contact, id, preview, home = "" }) {
+export default function Header({ edit, visible, contact, id, preview, order, home = "" }) {
   const [open, setOpen] = useState(false);
   const links = [
     ["hero", edit.navHome],
@@ -14,14 +14,15 @@ export default function Header({ edit, visible, contact, id, preview, home = "" 
   ];
   return (
     <header className={"ep-header" + (open ? " ep-menu-open" : "")}>
-      <a className="ep-mark" href={home + "#" + id("top")} onClick={() => setOpen(false)}>
+      <a data-edit="editorial:mark" className="ep-mark" href={home + "#" + id("top")} onClick={() => setOpen(false)}>
         {edit.mark}
       </a>
       <nav id={id("nav")} aria-label="Main">
         {links
           .filter(([key]) => visible(key))
+          .sort(([a],[b]) => order ? order.indexOf(a)-order.indexOf(b) : 0)
           .map(([key, label]) => (
-            <a key={key} href={home + "#" + id(key)} onClick={() => setOpen(false)}>
+            <a data-edit={"editorial:"+({hero:"navHome",about:"navAbout",projects:"navProjects",films:"navFilms",education:"navEducation",achievements:"navAchievements",contact:"navContact"})[key]} key={key} href={home + "#" + id(key)} onClick={() => setOpen(false)}>
               {label}
             </a>
           ))}

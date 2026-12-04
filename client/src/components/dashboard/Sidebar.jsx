@@ -11,6 +11,7 @@ const navigation = [
   { id: "skills", label: "Skills", icon: "✳" },
   { id: "contact", label: "Contact", icon: "✉" },
   { id: "visibility", label: "Section Visibility", icon: "◈" },
+  { id: "password", label: "Change password", icon: "⚿" },
   { id: "appearance", label: "Appearance", icon: "◐" },
 ];
 
