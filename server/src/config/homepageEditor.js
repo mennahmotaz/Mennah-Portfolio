@@ -1,11 +1,18 @@
 import { copyDefaults, listDefaults, mediaDefaults } from "./editorial.js";
 
+import { educationCopy, achievementCopy } from "./chapters.js";
+
+const chapterFields = copy => Object.fromEntries(Object.keys(copy).map(key => [key, null]));
 const groups = [
+  ["Education", chapterFields(educationCopy)],
+  ["Achievements", chapterFields(achievementCopy)],
   [
     "Navigation",
     {
       mark: "Logo mark",
       navHome: "Home link",
+      navEducation: "Education link (blank uses section title)",
+      navAchievements: "Achievements link (blank uses section title)",
       navAbout: "About link",
       navProjects: "Portfolio link",
       navFilms: "Films link",
@@ -87,13 +94,21 @@ export function homepageEditor(labels = {}) {
       .filter(([name]) => Object.hasOwn(copyDefaults, name))
       .map(([name, label]) => field(name, label, "text"))};
   });
+  const education = sections.find(group => group.key === "group_educationTitle");
+  const achievements = sections.find(group => group.key === "group_achievementsTitle");
+  const chapterImages = ["educationHero", "lectureHall", "libraryBooks", "studyNotes", "studyDesk", "educationQuoteImage", "achievementHero"];
+  education.fields.push(field("focusItems", "Focus areas & icons", "focusItems"),
+    ...chapterImages.slice(0, -1).map(key => field(key, null, "image")));
+  achievements.fields = achievements.fields.filter(f => !/^award(One|Two|Three)/.test(f.key));
+  achievements.fields.push(field("achievementHero", "Hero image", "image"), field("awards", "Awards", "awards"));
+  const legacyAward = key => /^award(One|Two|Three)/.test(key);
   const covered = new Set(sections.flatMap(group => group.fields.map(f => f.key)));
-  const extra = Object.keys(copyDefaults).filter(key => !covered.has(key));
+  const extra = Object.keys(copyDefaults).filter(key => !covered.has(key) && !legacyAward(key));
   if (extra.length) sections.push({key:"group_extra", title:labels.group_extra || "Other copy", fields:extra.map(key => field(key, null, "text"))});
   sections.push(
-    {key:"group_lists", title:labels.group_lists || "Categories & services", fields:Object.keys(listDefaults).map(key =>
+    {key:"group_lists", title:labels.group_lists || "Categories & services", fields:Object.keys(listDefaults).filter(key => key !== "focusAreas").map(key =>
       field(key, {categories:"Portfolio categories", services:"What I do"}[key], "list"))},
-    {key:"group_media", title:labels.group_media || "Homepage imagery", fields:Object.keys(mediaDefaults).map(key => field(key, media[key], "image"))}
+    {key:"group_media", title:labels.group_media || "Homepage imagery", fields:Object.keys(mediaDefaults).filter(key => !chapterImages.includes(key) && !legacyAward(key)).map(key => field(key, media[key], "image"))}
   );
   return sections;
 }

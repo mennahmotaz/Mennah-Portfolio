@@ -549,6 +549,8 @@ export default function Editor({ activeTab, content, onChange, layout, onLayoutC
       films: "Films",
       process: "Process",
       experience: "Experience",
+      education: "Education",
+      achievements: "Achievements",
       contact: "Contact",
     };
 

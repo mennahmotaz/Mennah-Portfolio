@@ -1,3 +1,4 @@
+import ChapterRows from "./ChapterRows";
 import { useRef } from "react";
 import EditorLabels from "./EditorLabels";
 import MediaPicker from "./MediaPicker";
@@ -35,6 +36,7 @@ export default function HomepageEditor({ content, onChange, layout, onLayoutChan
   }
   if (!layout) return <p>Restart the updated API and reload to load the homepage fields.</p>;
   function renderField({ key, label, type }) {
+    if (type === "awards" || type === "focusItems") return <ChapterRows key={key} {...{ label, type }} rows={values[key] || []} onChange={rows => update(key, rows)} />;
     if (type === "image") return (
       <MediaPicker key={key} label={label} value={values[key]}
         onSelect={asset => update(key, asset || {})} />

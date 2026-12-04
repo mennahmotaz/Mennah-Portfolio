@@ -23,6 +23,8 @@ export const defaultPortfolioContent = withEditorial({
     films: true,
     process: true,
     experience: true,
+    education: true,
+    achievements: true,
     contact: true,
   },
 

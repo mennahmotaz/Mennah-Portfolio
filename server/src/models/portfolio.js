@@ -95,6 +95,8 @@ const sectionsSchema = new Schema(
     films: { type: Boolean, default: true },
     process: { type: Boolean, default: true },
     experience: { type: Boolean, default: true },
+    education: { type: Boolean, default: true },
+    achievements: { type: Boolean, default: true },
     contact: { type: Boolean, default: true },
   },
   { _id: false },
@@ -226,7 +228,11 @@ const contactSchema = new Schema(
    PORTFOLIO CONTENT
 ========================================= */
 
+const awardRow = new Schema({ title: String, label: String, description: String, image: assetSchema }, { _id: false });
+const focusRow = new Schema({ title: String, icon: String, image: assetSchema }, { _id: false });
 const editorialSchema = new Schema({
+  awards: { type: [awardRow], default: undefined },
+  focusItems: { type: [focusRow], default: undefined },
   ...Object.fromEntries(Object.entries(copyDefaults).map(([key, value]) => [key, { type: String, default: value }])),
   ...Object.fromEntries(Object.entries(listDefaults).map(([key, value]) => [key, { type: [String], default: () => [...value] }])),
   ...Object.fromEntries(Object.entries(mediaDefaults).map(([key, value]) => [key, { type: assetSchema, default: () => ({ ...value }) }]))

@@ -1,9 +1,14 @@
 import studioMedia from "./studioMedia.json" with { type: "json" };
 export { studioMedia };
 
+import { educationCopy, achievementCopy, chapterCollections } from "./chapters.js";
+
 export const copyDefaults = {
+  ...educationCopy, ...achievementCopy,
   mark: "M",
   navHome: "Home",
+  navEducation: "",
+  navAchievements: "",
   navAbout: "About",
   navProjects: "Portfolio",
   navFilms: "Films",
@@ -42,6 +47,7 @@ export const copyDefaults = {
   formSend: "Send message",
 };
 export const listDefaults = {
+  focusAreas: ["Creative Learning", "Knowledge Development", "Academic Research", "Skill Building"],
   categories: ["Design", "Social Media", "Campaigns", "Films"],
   services: [
     "Art Direction",
@@ -53,6 +59,17 @@ export const listDefaults = {
 };
 const byId = (name) => studioMedia.find((m) => m.publicId === "editorial/" + name);
 export const mediaDefaults = {
+  educationQuoteImage: byId("library-books"),
+  educationHero: byId("education-arch"),
+  lectureHall: byId("lecture-hall"),
+  libraryBooks: byId("library-books"),
+  studyNotes: byId("study-notes"),
+  studyDesk: byId("study-desk"),
+  achievementHero: byId("award-arch"),
+  awardOneImage: byId("film-slate"),
+  awardTwoImage: byId("laurel-award"),
+  awardThreeImage: byId("cinema-lens"),
+
   heroImage: byId("camera"),
   aboutImage: byId("studio"),
   processOne: byId("storyboard"),
@@ -68,14 +85,6 @@ export function withEditorial(content) {
       ...(content.projects || []).map((p) => p.category).filter(Boolean),
     ]),
   ];
-  return {
-    ...content,
-    editorial: {
-      ...copyDefaults,
-      ...listDefaults,
-      categories,
-      ...mediaDefaults,
-      ...content.editorial,
-    },
-  };
+  const edit = { ...copyDefaults, ...listDefaults, categories, ...mediaDefaults, ...content.editorial };
+  return { ...content, editorial: { ...edit, ...chapterCollections(edit) } };
 }

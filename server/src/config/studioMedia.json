@@ -148,5 +148,95 @@
     "bytes": 38944,
     "width": 800,
     "height": 412
+  },
+  {
+    "publicId": "editorial/education-arch",
+    "secureUrl": "/editorial/education-arch.webp",
+    "alt": "Graduation cap and books beside a sunlit courtyard",
+    "resourceType": "image",
+    "format": "webp",
+    "bytes": 36964,
+    "width": 554,
+    "height": 450
+  },
+  {
+    "publicId": "editorial/lecture-hall",
+    "secureUrl": "/editorial/lecture-hall.webp",
+    "alt": "Arched windows in a lecture hall",
+    "resourceType": "image",
+    "format": "webp",
+    "bytes": 17316,
+    "width": 266,
+    "height": 318
+  },
+  {
+    "publicId": "editorial/library-books",
+    "secureUrl": "/editorial/library-books.webp",
+    "alt": "Books and reading glasses in a library",
+    "resourceType": "image",
+    "format": "webp",
+    "bytes": 17522,
+    "width": 309,
+    "height": 296
+  },
+  {
+    "publicId": "editorial/study-notes",
+    "secureUrl": "/editorial/study-notes.webp",
+    "alt": "Notebook, pen and coffee",
+    "resourceType": "image",
+    "format": "webp",
+    "bytes": 8588,
+    "width": 237,
+    "height": 160
+  },
+  {
+    "publicId": "editorial/study-desk",
+    "secureUrl": "/editorial/study-desk.webp",
+    "alt": "A quiet desk with a laptop and plant",
+    "resourceType": "image",
+    "format": "webp",
+    "bytes": 7922,
+    "width": 237,
+    "height": 123
+  },
+  {
+    "publicId": "editorial/award-arch",
+    "secureUrl": "/editorial/award-arch.webp",
+    "alt": "Bronze trophy in a sunlit archway",
+    "resourceType": "image",
+    "format": "webp",
+    "bytes": 22886,
+    "width": 562,
+    "height": 333
+  },
+  {
+    "publicId": "editorial/film-slate",
+    "secureUrl": "/editorial/film-slate.webp",
+    "alt": "Film clapperboard on linen",
+    "resourceType": "image",
+    "format": "webp",
+    "bytes": 16190,
+    "width": 396,
+    "height": 192
+  },
+  {
+    "publicId": "editorial/laurel-award",
+    "secureUrl": "/editorial/laurel-award.webp",
+    "alt": "Glass award with a laurel engraving",
+    "resourceType": "image",
+    "format": "webp",
+    "bytes": 12800,
+    "width": 397,
+    "height": 210
+  },
+  {
+    "publicId": "editorial/cinema-lens",
+    "secureUrl": "/editorial/cinema-lens.webp",
+    "alt": "A cinema lens in warm afternoon light",
+    "resourceType": "image",
+    "format": "webp",
+    "bytes": 14306,
+    "width": 396,
+    "height": 192
   }
 ]

@@ -1,4 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import Education from "./chapters/Education";
+import Achievements from "./chapters/Achievements";
 import Intro from "./sections/Intro";
 import Header from "./sections/Header";
 import Hero from "./sections/Hero";
@@ -9,6 +11,7 @@ import Process from "./sections/Process";
 import Footer from "./sections/Footer";
 import useStudioMotion from "./useStudioMotion";
 import "./editorial.css";
+import "./chapters/chapters.css";
 
 function reducedMotion() {
   return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -39,6 +42,17 @@ export default function Homepage({ content, preview = false }) {
     observer.observe(header);
     return () => observer.disconnect();
   }, [showHeader]);
+
+  useEffect(() => {
+    if (preview) return;
+    const legacy = window.location.pathname.replace(/^\/|\/$/g, "");
+    const isChapter = key => key === "education" || key === "achievements";
+    if (isChapter(legacy)) {
+      window.history.replaceState(null, "", "/" + window.location.search + "#" + legacy);
+    }
+    const target = window.location.hash.slice(1);
+    if (isChapter(target)) document.getElementById(target)?.scrollIntoView();
+  }, [preview]);
 
   useEffect(() => {
     if (!("IntersectionObserver" in window)) return;
@@ -91,6 +105,8 @@ export default function Homepage({ content, preview = false }) {
         {["process", "skills", "experience"].some(visible) && (
           <Process id={id("process")} {...{ content, edit, visible }} />
         )}
+        {visible("education") && <Education {...{ edit, visible, id }} />}
+        {visible("achievements") && <Achievements {...{ edit, visible, id }} />}
         {visible("contact") && <Footer id={id("contact")} {...{ contact, edit }} />}
         {!preview && (
           <>

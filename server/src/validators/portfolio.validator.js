@@ -83,7 +83,10 @@ const skillSchema = z.object({
   order: z.number().int().default(0),
 });
 
+const chapterImage = assetSchema.removeDefault().refine(asset => asset.resourceType === "image").prefault({});
 const editorialSchema = z.object({
+  awards: z.array(z.object({ title: text(200), label: text(200), description: text(2000), image: chapterImage })).max(100).optional(),
+  focusItems: z.array(z.object({ title: text(100), icon: z.enum(["book", "bulb", "cap", "people"]), image: chapterImage })).max(100).optional(),
   ...Object.fromEntries(Object.entries(copyDefaults).map(([key, value]) => [key, z.string().max(2000).default(value)])),
   ...Object.fromEntries(Object.entries(listDefaults).map(([key, value]) => [key, z.array(z.string().trim().min(1).max(100)).max(100).refine(items => key !== "categories" || new Set(items).size === items.length, "Use a unique name for each category").default(value)])),
   ...Object.fromEntries(Object.entries(mediaDefaults).map(([key, value]) => [key, assetSchema.removeDefault().refine(asset => asset.resourceType === "image").prefault(value)]))
@@ -129,6 +132,8 @@ export const portfolioContentSchema = z.object({
       films: z.boolean().default(true),
       process: z.boolean().default(true),
       experience: z.boolean().default(true),
+      education: z.boolean().default(true),
+      achievements: z.boolean().default(true),
       contact: z.boolean().default(true),
     })
     .default({}),
