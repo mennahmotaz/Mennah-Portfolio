@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { mediaAPI } from "../../services/mediaAPI";
-import { imageUrl, posterUrl, videoUrl } from "../../services/mediaUrl";
+import { imageUrl, videoUrl } from "../../services/mediaUrl";
 
-import {enqueue, getUploads, watchUploads, clearFinished, retryUpload} from "../../services/uploadQueue";
+import {enqueue, getUploads, watchUploads, clearFinished, retryUpload, setUploadLimits, sizeLabel} from "../../services/uploadQueue";
 
 function formatBytes(bytes = 0) {
   if (bytes < 1024 * 1024) {
@@ -30,6 +30,12 @@ export default function MediaLibrary({
   const [deleting, setDeleting] = useState(null);
   const [selectedAssets, setSelectedAssets] = useState([]);
 
+  const [limits, setLimits] = useState({ image: 10 * 1024 * 1024, video: 100 * 1024 * 1024 });
+  useEffect(() => {
+    mediaAPI.limits()
+      .then(result => { setLimits(result.limits); setUploadLimits(result.limits); })
+      .catch(() => {}); // the free plan defaults stay in place
+  }, []);
   const [pages, setPages] = useState({ page: 1, total: 1 });
   const latest = useRef(0);
 
@@ -150,8 +156,8 @@ export default function MediaLibrary({
             resourceType === "image"
               ? "image/*"
               : resourceType === "video"
-                ? "video/*"
-                : "image/*,video/*"
+                ? "video/mp4,video/webm,.m4v"
+                : "image/*,video/mp4,video/webm,.m4v"
           }
           multiple
           onChange={handleUpload}
@@ -164,12 +170,14 @@ export default function MediaLibrary({
       <div className="grid grid-cols-2 gap-3">
         <div className="rounded-xl bg-white border border-[#24251D]/10 p-4">
           <p className="text-xs text-[#737660]">Maximum Image Size</p>
-          <p className="text-xl font-semibold mt-2">100 MB</p>
+          <p className="text-xl font-semibold mt-2">{sizeLabel(limits.image)}</p>
+          <p className="text-[10px] text-[#737660] mt-1">Up to 25 megapixels on the free plan</p>
         </div>
 
         <div className="rounded-xl bg-white border border-[#24251D]/10 p-4">
           <p className="text-xs text-[#737660]">Maximum Video Size</p>
-          <p className="text-xl font-semibold mt-2">1 GB</p>
+          <p className="text-xl font-semibold mt-2">{sizeLabel(limits.video)}</p>
+          <p className="text-[10px] text-[#737660] mt-1">MP4 (H.264) or WebM</p>
         </div>
       </div>
 
@@ -279,8 +287,7 @@ export default function MediaLibrary({
                   />
                 ) : (
                   <video
-                    src={videoUrl(item.secureUrl)}
-                    poster={posterUrl(item.secureUrl)}
+                    src={videoUrl(item.secureUrl) + "#t=0.1"}
                     muted
                     controls
                     preload="metadata"
@@ -362,7 +369,7 @@ export default function MediaLibrary({
       )}
 
       <p className="text-xs text-[#737660]">
-        Uploads are stored in Cloudinary. Your Cloudinary plan may set lower size limits than the ones above. Studio assets are included with the site.
+        Uploads are stored in Cloudinary. Studio assets are included with the site.
       </p>
     </div>
   );

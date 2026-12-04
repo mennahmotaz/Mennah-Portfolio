@@ -56,13 +56,12 @@ test("recover a completed asset when final response was lost",async()=>{
   assert.deepEqual(calls,["signature","chunk","recover"]);
 });
 test("delivery URLs convert unsupported formats and leave bundled assets alone",async()=>{
-  const {imageUrl,videoUrl,posterUrl}=await vite.ssrLoadModule("/src/services/mediaUrl.js");
+  const {imageUrl,videoUrl}=await vite.ssrLoadModule("/src/services/mediaUrl.js");
   const base="https://res.cloudinary.com/demo";
   assert.equal(imageUrl("/editorial/camera.webp"),"/editorial/camera.webp");
   assert.equal(imageUrl(base+"/image/upload/v1/a/b.heic"),base+"/image/upload/f_auto,q_auto,c_limit,w_2000/v1/a/b.heic");
   assert.equal(videoUrl(base+"/video/upload/v1/a/b.mov"),base+"/video/upload/v1/a/b.mp4");
   assert.equal(videoUrl(base+"/video/upload/v1/a/b.mp4"),base+"/video/upload/v1/a/b.mp4");
-  assert.equal(posterUrl(base+"/video/upload/v1/a/b.mp4"),base+"/video/upload/so_0/v1/a/b.jpg");
 });
 test("chosen icons survive validation and publication and render as font icons",async()=>{
   const input=structuredClone(defaultPortfolioContent);
@@ -73,4 +72,12 @@ test("chosen icons survive validation and publication and render as font icons",
   await model.validate();
   const html=renderToStaticMarkup(createElement(Homepage,{content:model.toObject().draft}));
   for(const name of ["camera","microscope","school","palette"]) assert.match(html,new RegExp('class="ti ti-'+name+'"'));
+});
+test("files over the free plan or in unplayable formats are refused before uploading",async()=>{
+  const {enqueue,getUploads,clearFinished}=await vite.ssrLoadModule("/src/services/uploadQueue.js");
+  clearFinished();
+  enqueue([{name:"big.mp4",type:"video/mp4",size:101*1024**2},{name:"big.jpg",type:"image/jpeg",size:11*1024**2},{name:"clip.mov",type:"video/quicktime",size:1024}]);
+  const rows=getUploads();
+  assert.deepEqual(rows.map(row=>row.status),["error","error","error"]);
+  assert.match(rows[0].error,/101 MB.*100 MB/);assert.match(rows[1].error,/10 MB/);assert.match(rows[2].error,/MP4/);
 });

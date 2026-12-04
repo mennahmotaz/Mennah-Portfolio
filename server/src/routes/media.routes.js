@@ -6,6 +6,7 @@ import {
   createUploadSignature,
   completeUpload, recoverUpload,
   getMediaLibrary,
+  getUploadLimits,
   deleteMedia,
 } from "../controllers/media.controller.js";
 
@@ -18,6 +19,7 @@ router.post("/signature", createUploadSignature);
 router.post("/recover", recoverUpload);
 router.post("/complete", completeUpload);
 
+router.get("/limits", getUploadLimits);
 router.get("/", getMediaLibrary);
 
 router.delete("/:id", deleteMedia);

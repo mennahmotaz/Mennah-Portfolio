@@ -18,10 +18,3 @@ export function videoUrl(url) {
   if (!match || match[2] !== "video" || ["mp4", "webm"].includes(extension(url))) return url;
   return match[1] + withExtension(match[3], "mp4");
 }
-
-// First frame of a video, used when a film has no poster.
-export function posterUrl(url) {
-  const match = url?.match(CLOUDINARY);
-  if (!match || match[2] !== "video") return undefined;
-  return match[1] + "so_0/" + withExtension(match[3], "jpg");
-}

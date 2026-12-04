@@ -24,6 +24,10 @@ export async function mediaPost(path, body, signal) {
 }
 
 export const mediaAPI = {
+  async limits() {
+    return request("/admin/media/limits");
+  },
+
   async list({ type = "all", page = 1, limit = 24 } = {}) {
     const params = new URLSearchParams({
       page: String(page),

@@ -4,15 +4,13 @@ import cloudinary, {
   ensureCloudinaryConfigured,
 } from "../config/cloudinary.js";
 
+import { uploadLimits } from "../config/uploadLimits.js";
 import { studioMedia } from "../config/editorial.js";
 import Media from "../models/media.js";
 import PortfolioRevision from "../models/portfolioRevision.js";
 import Portfolio from "../models/portfolio.js";
 
 const MEDIA_FOLDER = "mennah-portfolio";
-
-const MAX_IMAGE_SIZE = 100 * 1024 * 1024;
-const MAX_VIDEO_SIZE = 1024 * 1024 * 1024;
 
 /* =========================================
    RECURSIVE ASSET REFERENCE CHECK
@@ -206,7 +204,7 @@ async function finishUpload(req, res, recover) {
 
   const bytes = Number(resource.bytes);
 
-  const maxSize = resourceType === "image" ? MAX_IMAGE_SIZE : MAX_VIDEO_SIZE;
+  const maxSize = (await uploadLimits())[resourceType];
 
   if (!Number.isSafeInteger(bytes) || bytes <= 0 || bytes > maxSize) {
     await cloudinary.uploader.destroy(publicId, {
@@ -247,6 +245,11 @@ async function finishUpload(req, res, recover) {
       height: pendingMedia.height,
     },
   });
+};
+
+export const getUploadLimits = async (req, res) => {
+  ensureCloudinaryConfigured();
+  return res.json({ success: true, limits: await uploadLimits() });
 };
 
 /* =========================================

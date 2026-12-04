@@ -1,7 +1,18 @@
 import { mediaPost } from "./mediaAPI.js";
 
 const CHUNK = 8 * 1024 * 1024;
-const limits = {image:100*1024**2,video:1024**3};
+// Cloudinary Free plan until the server reports the account's real limits.
+let limits = {image:10*1024**2,video:100*1024**2};
+export const sizeLabel=bytes=>(Math.round(bytes/1024**2*10)/10)+" MB";
+export function setUploadLimits(next){limits={image:next.image,video:next.video};}
+// Other video formats need a Cloudinary conversion that can fail for large files.
+const webVideo=/\.(mp4|m4v|webm)$/i;
+function rejection(file,type){
+  if(!Object.hasOwn(limits,type) || !file.size) return "Choose an image or a video file.";
+  if(type==="video" && !webVideo.test(file.name)) return "Export the video as MP4 (H.264) or WebM, then upload it.";
+  if(file.size>limits[type]) return "This "+type+" is "+sizeLabel(file.size)+". Your plan allows up to "+sizeLabel(limits[type])+". Compress it and try again.";
+  return "";
+}
 let jobs=[], snapshot=[], running=false, generation=0;
 const listeners=new Set();
 export const getUploads=()=>snapshot;
@@ -25,9 +36,9 @@ export function mediaType(file){
 export function enqueue(files){
   for(const file of files){
     const type=mediaType(file);
-    const valid=Object.hasOwn(limits,type) && file.size>0 && file.size<=limits[type];
+    const problem=rejection(file,type), valid=!problem;
     jobs.push({id:crypto.randomUUID(),name:file.name,file:valid?file:null,type,status:valid?"queued":"error",progress:0,
-      error:valid?"":"Choose an image up to 100 MB or video up to 1 GB.",offset:0});
+      error:problem,offset:0});
   }
   publish(); void drain();
 }

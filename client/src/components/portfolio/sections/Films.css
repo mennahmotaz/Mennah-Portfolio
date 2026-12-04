@@ -25,7 +25,7 @@
 .film-editorial .ep-film-still,
 .film-editorial .ep-film-still > * {position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0;}
 .film-editorial .ep-film-still video {opacity: 0; pointer-events: none;}
-.film-editorial .ep-film-still .ep-rolling {opacity: 1;}
+.film-editorial .ep-film-still .ep-rolling,.film-editorial .ep-film-still .ep-first-frame {opacity: 1;}
 .film-editorial .ep-film > span {
   padding: .65em 3.6em .8em 1.05em;
   background: linear-gradient(to bottom, rgb(22 19 14 / 50%), rgb(22 19 14 / 85%));
