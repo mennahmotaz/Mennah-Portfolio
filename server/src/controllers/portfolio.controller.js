@@ -17,48 +17,52 @@ import {
 
 const getPortfolio = () => Portfolio.findOne({ key: "main" });
 
-const pruneRevisions = async (portfolioId, type) => {
-  const oldRevisions = await PortfolioRevision.find({
-    portfolioId,
-    type,
-  })
-    .sort({ version: -1 })
-    .skip(50)
-    .select("_id")
-    .lean();
+const TYPES = ["draft", "published"];
+const KEEP = 5;
 
-  if (oldRevisions.length) {
-    await PortfolioRevision.deleteMany({
-      _id: {
-        $in: oldRevisions.map((revision) => revision._id),
-      },
-    });
+async function prune(portfolioId, type, session) {
+  const filter = { portfolioId, type };
+  const oldestKept = await PortfolioRevision.findOne(filter)
+    .sort({ version: -1 }).skip(KEEP - 1).select("version").session(session).lean();
+  if (oldestKept) {
+    await PortfolioRevision.deleteMany({ ...filter, version: { $lt: oldestKept.version } }, { session });
   }
-};
+}
 
-const recordRevision = async ({
-  portfolioId,
-  type,
-  version,
-  content,
-  adminId,
-}) => {
-  await PortfolioRevision.create({
-    portfolioId,
-    type,
-    version,
-    content,
-    createdBy: adminId,
+// Older deployments could save a current version without recording its snapshot.
+async function migrateHistory(portfolio, session) {
+  if (portfolio.historyLimit === KEEP) return;
+  for (const type of TYPES) {
+    const version = portfolio[type + "Version"];
+    if (version > 0) {
+      const filter = { portfolioId: portfolio._id, type, version };
+      const date = (type === "published" && portfolio.publishedAt) || portfolio.updatedAt || new Date();
+      await PortfolioRevision.updateOne(filter, {
+        $setOnInsert: { ...filter, content: portfolio[type].toObject(), createdAt: date, updatedAt: date }
+      }, { upsert: true, session, timestamps: false });
+    }
+    await prune(portfolio._id, type, session);
+  }
+  portfolio.historyLimit = KEEP;
+}
+
+async function prepareHistory() {
+  const pending = await Portfolio.exists({ key: "main", historyLimit: { $ne: KEEP } });
+  if (!pending) return;
+  await mongoose.connection.transaction(async session => {
+    const portfolio = await getPortfolio().session(session);
+    if (!portfolio || portfolio.historyLimit === KEEP) return;
+    await migrateHistory(portfolio, session);
+    await portfolio.save({ session });
   });
-
-  await pruneRevisions(portfolioId, type);
-};
+}
 
 /* =========================================
    GET DRAFT
 ========================================= */
 
 export const getDraft = async (req, res) => {
+  await prepareHistory();
   const portfolio = await getPortfolio().lean();
 
   if (!portfolio) {
@@ -85,209 +89,76 @@ export const getDraft = async (req, res) => {
    SAVE DRAFT
 ========================================= */
 
-export const saveDraft = async (req, res) => {
-  const validation = saveDraftSchema.safeParse(req.body);
+const restoreSchema = z.object({ expectedVersion: z.number().int().nonnegative() });
 
-  if (!validation.success) {
-    return res.status(400).json({
-      success: false,
-      message: "Invalid portfolio data",
-      errors: validation.error.issues,
-    });
+class HistoryError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
   }
+}
 
-  const { expectedVersion, content } = validation.data;
-
-  const portfolio = await getPortfolio();
-
-  if (!portfolio) {
-    return res.status(404).json({
-      success: false,
-      message: "Portfolio not found",
-    });
-  }
-
-  if (expectedVersion !== portfolio.draftVersion) {
-    return res.status(409).json({
-      success: false,
-      message: "Draft has changed. Reload before saving.",
-      currentVersion: portfolio.draftVersion,
-    });
-  }
-
-  portfolio.draft = content;
-  portfolio.draftVersion += 1;
-
-  try {
-    await portfolio.save();
-  } catch (error) {
-    if (error instanceof mongoose.Error.VersionError) {
-      return res.status(409).json({
-        success: false,
-        message: "Draft was modified by another request.",
-      });
+function changeVersion(action, schema) {
+  return async (req, res) => {
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ success: false, message: "Invalid request", errors: parsed.error.issues });
+    if (action === "restore" && !mongoose.isObjectIdOrHexString(req.params.id)) {
+      return res.status(400).json({ success: false, message: "Invalid version ID" });
     }
-
-    throw error;
-  }
-
-  const savedContent = portfolio.toObject().draft;
-
-  let revisionRecorded = true;
-
-  try {
-    await recordRevision({
-      portfolioId: portfolio._id,
-      type: "draft",
-      version: portfolio.draftVersion,
-      content: savedContent,
-      adminId: req.admin.id,
-    });
-  } catch (error) {
-    revisionRecorded = false;
-    console.error("Draft revision recording failed:", error.message);
-  }
-
-  res.set("Cache-Control", "no-store");
-
-  return res.status(200).json({
-    success: true,
-    message: "Draft saved successfully",
-    draftVersion: portfolio.draftVersion,
-    revisionRecorded,
-  });
-};
-
-/* =========================================
-   PUBLISH
-========================================= */
-
-export const publishPortfolio = async (req, res) => {
-  const validation = publishSchema.safeParse(req.body);
-
-  if (!validation.success) {
-    return res.status(400).json({
-      success: false,
-      message: "Invalid publish request",
-      errors: validation.error.issues,
-    });
-  }
-
-  const { expectedDraftVersion } = validation.data;
-
-  const portfolio = await getPortfolio();
-
-  if (!portfolio) {
-    return res.status(404).json({
-      success: false,
-      message: "Portfolio not found",
-    });
-  }
-
-  if (expectedDraftVersion !== portfolio.draftVersion) {
-    return res.status(409).json({
-      success: false,
-      message: "Draft has changed. Reload before publishing.",
-      currentVersion: portfolio.draftVersion,
-    });
-  }
-
-  if (portfolio.draftVersion === 0) {
-    return res.status(400).json({
-      success: false,
-      message: "Save a draft before publishing.",
-    });
-  }
-
-  portfolio.published = portfolio.draft.toObject();
-  portfolio.publishedVersion += 1;
-  portfolio.publishedAt = new Date();
-
-  try {
-    await portfolio.save();
-  } catch (error) {
-    if (error instanceof mongoose.Error.VersionError) {
-      return res.status(409).json({
-        success: false,
-        message: "Portfolio changed during publishing.",
+    try {
+      const result = await mongoose.connection.transaction(async session => {
+        const portfolio = await getPortfolio().session(session);
+        if (!portfolio) throw new HistoryError(404, "Portfolio not found");
+        const expected = parsed.data.expectedVersion ?? parsed.data.expectedDraftVersion;
+        if (portfolio.draftVersion !== expected) throw new HistoryError(409, "The draft changed in another session. Reload before continuing.");
+        await migrateHistory(portfolio, session);
+        const type = action === "publish" ? "published" : "draft";
+        if (action === "restore") {
+          const source = await PortfolioRevision.findOne({ _id: req.params.id, portfolioId: portfolio._id }).session(session).lean();
+          if (!source) throw new HistoryError(404, "This version is no longer available.");
+          portfolio.draft = source.content;
+        } else if (action === "publish") {
+          if (!expected) throw new HistoryError(400, "Save a draft before publishing.");
+          portfolio.published = portfolio.draft.toObject();
+          portfolio.publishedAt = new Date();
+        } else {
+          portfolio.draft = parsed.data.content;
+        }
+        const version = ++portfolio[type + "Version"];
+        await portfolio.save({ session });
+        const content = portfolio[type].toObject();
+        await PortfolioRevision.create([{ portfolioId: portfolio._id, type, version, content, createdBy: req.admin.id }], { session });
+        await prune(portfolio._id, type, session);
+        return {
+          draftVersion: portfolio.draftVersion, publishedVersion: portfolio.publishedVersion,
+          publishedAt: portfolio.publishedAt, revisionRecorded: true,
+          ...(action === "restore" && { draft: withEditorial(content) })
+        };
       });
+      return res.set("Cache-Control", "no-store").json({ success: true, ...result });
+    } catch (error) {
+      if (error instanceof HistoryError) return res.status(error.status).json({ success: false, message: error.message });
+      throw error;
     }
-
-    throw error;
-  }
-
-  const publishedContent = portfolio.toObject().published;
-
-  let revisionRecorded = true;
-
-  try {
-    await recordRevision({
-      portfolioId: portfolio._id,
-      type: "published",
-      version: portfolio.publishedVersion,
-      content: publishedContent,
-      adminId: req.admin.id,
-    });
-  } catch (error) {
-    revisionRecorded = false;
-    console.error("Published revision recording failed:", error.message);
-  }
-
-  res.set("Cache-Control", "no-store");
-
-  return res.status(200).json({
-    success: true,
-    message: "Portfolio published successfully",
-    publishedVersion: portfolio.publishedVersion,
-    publishedAt: portfolio.publishedAt,
-    revisionRecorded,
-  });
-};
-
-/* =========================================
-   GET REVISION HISTORY
-========================================= */
-
-export const getRevisionHistory = async (req, res) => {
-  const type = req.query.type;
-  const limit = Math.min(Math.max(Number(req.query.limit) || 50, 1), 100);
-
-  if (type && !["draft", "published"].includes(type)) {
-    return res.status(400).json({
-      success: false,
-      message: "Invalid revision type",
-    });
-  }
-
-  const portfolio = await getPortfolio();
-
-  if (!portfolio) {
-    return res.status(404).json({
-      success: false,
-      message: "Portfolio not found",
-    });
-  }
-
-  const filter = {
-    portfolioId: portfolio._id,
   };
+}
 
-  if (type) {
-    filter.type = type;
-  }
+export const saveDraft = changeVersion("save", saveDraftSchema);
+export const publishPortfolio = changeVersion("publish", publishSchema);
+export const restoreRevision = changeVersion("restore", restoreSchema);
 
-  const revisions = await PortfolioRevision.find(filter)
-    .select("type version createdAt createdBy")
-    .populate("createdBy", "email")
-    .sort({ createdAt: -1 })
-    .limit(limit)
-    .lean();
-
-  return res.status(200).json({
-    success: true,
-    revisions,
-  });
-};
+export async function getRevisionHistory(req, res) {
+  const { type } = req.query;
+  if (type && !TYPES.includes(type)) return res.status(400).json({ success: false, message: "Invalid revision type" });
+  await prepareHistory();
+  const portfolio = await getPortfolio().select("_id").lean();
+  if (!portfolio) return res.status(404).json({ success: false, message: "Portfolio not found" });
+  const limit = Math.max(1, Math.min(parseInt(req.query.limit, 10) || 10, type ? KEEP : KEEP * 2));
+  const revisions = await PortfolioRevision.find({ portfolioId: portfolio._id, ...(type && { type }) })
+    .select("type version createdAt createdBy").populate("createdBy", "email")
+    .sort({ createdAt: -1, version: -1 }).limit(limit).lean();
+  res.set("Cache-Control", "no-store").json({ success: true, revisions });
+}
 
 /* =========================================
    PUBLIC PUBLISHED PORTFOLIO

@@ -6,6 +6,7 @@ import cloudinary, {
 
 import { studioMedia } from "../config/editorial.js";
 import Media from "../models/media.js";
+import PortfolioRevision from "../models/portfolioRevision.js";
 import Portfolio from "../models/portfolio.js";
 
 const MEDIA_FOLDER = "mennah-portfolio";
@@ -330,6 +331,18 @@ export const deleteMedia = async (req, res) => {
         message: "This media is still being used by the portfolio",
         references: [...draftReferences, ...publishedReferences],
       });
+    }
+  }
+
+  if (portfolio) {
+    const cursor = PortfolioRevision.find({ portfolioId: portfolio._id }).select("type version content").lean().cursor();
+    try {
+      for await (const snapshot of cursor) {
+        const references = findAssetReferences(snapshot.content, media.publicId, snapshot.type + " v" + snapshot.version);
+        if (references.length) return res.status(409).json({ success: false, message: "This file is used in a saved portfolio version.", references });
+      }
+    } finally {
+      await cursor.close();
     }
   }
 

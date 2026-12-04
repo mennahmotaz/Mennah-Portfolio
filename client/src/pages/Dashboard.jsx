@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { focusPreviewTarget } from "../components/dashboard/previewTargets";
 import {resetUploads} from "../services/uploadQueue";
+import VersionHistory from "../components/dashboard/VersionHistory";
 import Sidebar from "../components/dashboard/Sidebar";
 import Topbar from "../components/dashboard/Topbar";
 import Editor from "../components/dashboard/Editor";
@@ -147,6 +148,26 @@ export default function Dashboard({ admin, onLogout }) {
     }
   };
 
+  const [restoring, setRestoring] = useState(false);
+  async function restore(row) {
+    if (saving || publishing || restoring) return;
+    setRestoring(true);
+    setNotice("");
+    setError("");
+    try {
+      const result = await portfolioAPI.restoreRevision(row._id, draftVersion);
+      setContent(result.draft);
+      setSavedSnapshot(JSON.stringify(result.draft));
+      setDraftVersion(result.draftVersion);
+      setPublishedVersion(result.publishedVersion);
+      setNotice("Restored " + row.type + " v" + row.version + " as draft v" + result.draftVersion + ".");
+    } catch (err) {
+      setError(err.message || "Unable to restore version");
+    } finally {
+      setRestoring(false);
+    }
+  }
+
   useEffect(()=>()=>resetUploads(),[]);
 
   const handleLogout = async () => {
@@ -182,11 +203,12 @@ export default function Dashboard({ admin, onLogout }) {
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[245px_minmax(0,1fr)] bg-[#F3F0E9]">
-      <Sidebar admin={admin} activeTab={activeTab} onSelect={setActiveTab} />
+      <Sidebar admin={admin} activeTab={activeTab} onSelect={tab => { if (!restoring) setActiveTab(tab); }} />
 
       <div className="min-w-0 flex flex-col">
         <Topbar
           activeTab={activeTab}
+          restoring={restoring}
           dirty={dirty}
           saving={saving}
           publishing={publishing}
@@ -200,7 +222,8 @@ export default function Dashboard({ admin, onLogout }) {
           <div className="flex gap-5 text-xs text-[#737660]">
             <span>Draft v{draftVersion}</span>
 
-            <span>Published v{publishedVersion}</span>
+            <span>{publishedVersion ? "Live v" + publishedVersion : "Unpublished"}</span>
+            <button disabled={restoring} className="underline underline-offset-4" onClick={() => setActiveTab("history")}>Version history</button>
           </div>
 
           <span
@@ -211,25 +234,29 @@ export default function Dashboard({ admin, onLogout }) {
         </div>
 
         {error && (
-          <div className="mx-5 md:mx-8 mt-5 rounded-xl bg-red-50 border border-red-200 text-red-700 px-4 py-3 text-sm">
+          <div role="alert" className="mx-5 md:mx-8 mt-5 rounded-xl bg-red-50 border border-red-200 text-red-700 px-4 py-3 text-sm">
             {error}
           </div>
         )}
 
         {notice && (
-          <div className="mx-5 md:mx-8 mt-5 rounded-xl bg-green-50 border border-green-200 text-green-800 px-4 py-3 text-sm">
+          <div role="status" className="mx-5 md:mx-8 mt-5 rounded-xl bg-green-50 border border-green-200 text-green-800 px-4 py-3 text-sm">
             {notice}
           </div>
         )}
 
         {activeTab!=="media" && <UploadActivity onOpen={()=>setActiveTab("media")}/>}
         <main className="p-5 md:p-8">
-          {activeTab === "media" ? (
+          {activeTab === "history" ? (
+            <VersionHistory draftVersion={draftVersion} publishedVersion={publishedVersion} dirty={dirty}
+              busy={restoring || saving || publishing} onRestore={restore} />
+          ) : activeTab === "media" ? (
             <MediaLibrary />
           ) : (
-            <div className="grid grid-cols-1 2xl:grid-cols-[minmax(0,1fr)_380px] gap-8 items-start">
+            <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(300px,360px)] gap-8 items-start">
               <section ref={editorRef} className="min-w-0">
                 <Editor
+                  onNavigate={setActiveTab}
                   layout={editorLayout}
                   onLayoutChange={setEditorLayout}
                   activeTab={activeTab}
@@ -238,7 +265,7 @@ export default function Dashboard({ admin, onLogout }) {
                 />
               </section>
 
-              <aside className="2xl:sticky 2xl:top-6">
+              <aside className="xl:sticky xl:top-6">
                 <MobilePreview content={content} onPick={pick} />
               </aside>
             </div>

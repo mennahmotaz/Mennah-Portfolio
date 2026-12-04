@@ -178,7 +178,7 @@ function ListEditor({
   );
 }
 
-export default function Editor({ activeTab, content, onChange, layout, onLayoutChange }) {
+export default function Editor({ onNavigate, activeTab, content, onChange, layout, onLayoutChange }) {
   const updateGroup = (group, field, value) => {
     onChange({
       ...content,
@@ -247,26 +247,25 @@ export default function Editor({ activeTab, content, onChange, layout, onLayoutC
     return (
       <div className="space-y-7">
         <div>
-          <p className="text-xs uppercase tracking-widest text-[#B58D70]">
-            Your workspace
-          </p>
+
 
           <h2 className="text-2xl font-semibold mt-2">Portfolio Overview</h2>
 
           <p className="text-sm text-[#737660] mt-2">
-            Manage your content and control how your portfolio appears.
+            Choose a collection to edit.
           </p>
         </div>
 
         <div className="grid grid-cols-2 gap-4">
           {stats.map(([label, value]) => (
-            <div
+            <button
               key={label}
-              className="rounded-2xl bg-white border border-[#24251D]/10 p-5"
+              onClick={() => onNavigate(label.toLowerCase())}
+              className="text-left rounded-2xl bg-white border border-[#24251D]/10 p-5 hover:border-[#737660] focus-visible:outline-2"
             >
               <p className="text-sm text-[#737660]">{label}</p>
               <p className="text-3xl font-semibold mt-3">{value}</p>
-            </div>
+            </button>
           ))}
         </div>
 

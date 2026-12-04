@@ -8,6 +8,7 @@ import {
   saveDraft,
   publishPortfolio,
   getRevisionHistory,
+  restoreRevision,
 } from "../controllers/portfolio.controller.js";
 
 const router = Router();
@@ -21,6 +22,8 @@ router.put("/editor-labels", saveEditorLabels);
 router.put("/draft", saveDraft);
 
 router.post("/publish", publishPortfolio);
+
+router.post("/revisions/:id/restore", restoreRevision);
 
 router.get("/revisions", getRevisionHistory);
 

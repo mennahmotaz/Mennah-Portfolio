@@ -68,6 +68,11 @@ export const portfolioAPI = {
       }),
     }),
 
+  restoreRevision: (id, expectedVersion) => apiRequest(`/admin/portfolio/revisions/${id}/restore`, {
+    method: "POST",
+    body: JSON.stringify({ expectedVersion }),
+  }),
+
   getRevisions: (type = "") =>
     apiRequest(`/admin/portfolio/revisions${type ? `?type=${type}` : ""}`),
 

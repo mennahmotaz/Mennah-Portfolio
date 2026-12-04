@@ -326,6 +326,7 @@ const portfolioSchema = new Schema(
       default: () => ({}),
     },
 
+    historyLimit: Number,
     editorLabels: { type: Map, of: String, default: () => ({}) },
     editorLayoutVersion: { type: Number, default: 0 },
 
