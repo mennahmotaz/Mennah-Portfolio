@@ -26,7 +26,7 @@ const assetSchema = z
     publicId: text(500),
     assetId: text(200),
     secureUrl: z.union([urlOrEmpty, z.enum(studioMedia.map(asset => asset.secureUrl))]),
-    resourceType: z.enum(["image", "video"]).default("image"),
+    resourceType: z.enum(["image", "video", "raw"]).default("image"),
     format: text(30),
     alt: text(500),
     bytes: z.number().int().nonnegative().nullable().default(null),
@@ -44,6 +44,10 @@ const projectSchema = z.object({
   cover: assetSchema,
   gallery: z.array(assetSchema).max(30).default([]),
   projectUrl: urlOrEmpty,
+  summary: text(500),
+  client: text(200),
+  role: text(200),
+  tools: text(300),
   featured: z.boolean().default(false),
   order: z.number().int().default(0),
 });
@@ -56,6 +60,11 @@ const filmSchema = z.object({
   year: text(20),
   video: assetSchema,
   poster: assetSchema,
+  summary: text(500),
+  duration: text(50),
+  tools: text(300),
+  watchUrl: urlOrEmpty,
+  gallery: z.array(assetSchema).max(30).default([]),
   order: z.number().int().default(0),
 });
 
@@ -103,6 +112,8 @@ export const portfolioContentSchema = z.object({
       name: text(200),
       role: text(200),
       introduction: text(5000),
+      cv: assetSchema,
+      cvUrl: urlOrEmpty,
     })
     .default({}),
 

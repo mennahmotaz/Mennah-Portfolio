@@ -33,6 +33,9 @@ export default function ProjectMediaEditor({
   cover,
   gallery = [],
   onChange,
+  coverHeading = "Primary Project Cover",
+  coverHelp = "This image represents the project in the portfolio.",
+  galleryHeading = "Project Gallery",
 }) {
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [draggedIndex, setDraggedIndex] = useState(null);
@@ -161,10 +164,10 @@ export default function ProjectMediaEditor({
       <div className="rounded-2xl border border-[#24251D]/10 bg-white p-4 md:p-5 space-y-4">
         <div>
           <h3 className="text-sm font-semibold text-[#24251D]">
-            Primary Project Cover
+            {coverHeading}
           </h3>
           <p className="text-xs text-[#737660] mt-1">
-            This image represents the project in the portfolio.
+            {coverHelp}
           </p>
         </div>
 
@@ -201,7 +204,7 @@ export default function ProjectMediaEditor({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="text-sm font-semibold text-[#24251D]">
-              Project Gallery
+              {galleryHeading}
             </h3>
             <p className="text-xs text-[#737660] mt-1">
               {images.length} of 30 images · Drag to reorder or use the arrow controls.

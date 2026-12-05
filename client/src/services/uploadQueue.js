@@ -2,13 +2,14 @@ import { mediaPost } from "./mediaAPI.js";
 
 const CHUNK = 8 * 1024 * 1024;
 // Cloudinary Free plan until the server reports the account's real limits.
-let limits = {image:10*1024**2,video:100*1024**2};
+let limits = {image:10*1024**2,video:100*1024**2,raw:10*1024**2};
 export const sizeLabel=bytes=>(Math.round(bytes/1024**2*10)/10)+" MB";
-export function setUploadLimits(next){limits={image:next.image,video:next.video};}
+export function setUploadLimits(next){limits={image:next.image,video:next.video,raw:next.raw ?? limits.raw};}
 // Other video formats need a Cloudinary conversion that can fail for large files.
 const webVideo=/\.(mp4|m4v|webm)$/i;
 function rejection(file,type){
-  if(!Object.hasOwn(limits,type) || !file.size) return "Choose an image or a video file.";
+  if(!Object.hasOwn(limits,type) || !file.size) return "Choose an image, a video or a PDF file.";
+  if(type==="raw" && !/\.pdf$/i.test(file.name)) return "Upload your CV as a PDF file.";
   if(type==="video" && !webVideo.test(file.name)) return "Export the video as MP4 (H.264) or WebM, then upload it.";
   if(file.size>limits[type]) return "This "+type+" is "+sizeLabel(file.size)+". Your plan allows up to "+sizeLabel(limits[type])+". Compress it and try again.";
   return "";
@@ -28,7 +29,7 @@ export function resetUploads(){
   jobs=[]; publish();
 }
 // Some systems give HEIC, MKV and similar files an empty MIME type.
-const byExtension={image:/\.(jpe?g|png|gif|webp|avif|heic|heif|tiff?|bmp|svg)$/i,video:/\.(mp4|m4v|mov|webm|mkv|avi|wmv|mpe?g|3gp)$/i};
+const byExtension={image:/\.(jpe?g|png|gif|webp|avif|heic|heif|tiff?|bmp|svg)$/i,video:/\.(mp4|m4v|mov|webm|mkv|avi|wmv|mpe?g|3gp)$/i,raw:/\.(pdf|docx?)$/i};
 export function mediaType(file){
   const type=file.type.split("/")[0];
   return Object.hasOwn(limits,type) ? type : Object.keys(byExtension).find(key=>byExtension[key].test(file.name)) ?? type;
@@ -74,7 +75,9 @@ export async function transfer(job,signal,onUpdate=publish,post=mediaPost,chunk=
     try{
       if(!navigator.onLine){attempts=0;job.status="offline";onUpdate();await delay(1500,signal);continue;}
       job.status="uploading";onUpdate();
-      const session={resourceType:job.type,...(job.config?{publicId:job.config.publicId}:{})};
+      // Documents keep their extension in the stored file name, so the server needs to know it.
+      const fresh={resourceType:job.type,...(job.type==="raw"?{extension:String(job.name).split(".").pop().toLowerCase()}:{})};
+      const session={...fresh,...(job.config?{publicId:job.config.publicId}:{})};
       if(job.uncertainFinal && job.config){
         try {await post("recover",session,signal);return;}
         catch(error){if(error.status!==404)throw error;}
@@ -85,7 +88,7 @@ export async function transfer(job,signal,onUpdate=publish,post=mediaPost,chunk=
         try {job.config=await post("signature",session,signal);}
         catch(error){
           if(!job.config || error.status!==404) throw error;
-          job.config=await post("signature",{resourceType:job.type},signal);
+          job.config=await post("signature",fresh,signal);
           job.offset=0;job.progress=0;job.uploadId=crypto.randomUUID();
         }
       }

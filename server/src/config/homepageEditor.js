@@ -23,8 +23,33 @@ const groups = [
     "Hero & about",
     {
       heroAction: "Hero button",
+      cvAction: "CV button label",
+      typingEffect: "Typing animation (on / off)",
+      typingSpeed: "Typing speed (slow / normal / fast)",
       aboutLabel: "About label",
       servicesLabel: "Services heading",
+    },
+  ],
+  [
+    "Project & film pages",
+    {
+      backToProjects: "Back link (projects)",
+      backToFilms: "Back link (films)",
+      overviewHeading: "Project overview heading",
+      filmOverviewHeading: "Film overview heading",
+      galleryHeading: "Gallery heading",
+      metaYear: "Detail label: year",
+      metaCategory: "Detail label: category",
+      metaClient: "Detail label: client",
+      metaRole: "Detail label: role",
+      metaTools: "Detail label: tools",
+      metaDuration: "Detail label: duration",
+      nextProject: "Next project label",
+      previousProject: "Previous project label",
+      nextFilm: "Next film label",
+      previousFilm: "Previous film label",
+      notFoundTitle: "Page not found message",
+      notFoundAction: "Page not found button",
     },
   ],
   [
@@ -86,9 +111,14 @@ const media = {
   footerImage: "Footer texture",
 };
 
+const selects = {
+  typingEffect: ["on", "off"],
+  typingSpeed: ["slow", "normal", "fast"],
+};
+
 const niceName = key => key.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, c => c.toUpperCase());
 export function homepageEditor(labels = {}) {
-  const field = (key, title, type) => ({ key, label: labels[key] || title || niceName(key), type });
+  const field = (key, title, type) => ({ key, label: labels[key] || title || niceName(key), type, ...(selects[key] && { type: "select", options: selects[key] }) });
   const sections = groups.map(([title, fields]) => {
     const key = "group_" + Object.keys(fields)[0];
     return {key, title: labels[key] || title, fields: Object.entries(fields)

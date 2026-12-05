@@ -27,7 +27,7 @@ const assetSchema = new Schema(
     },
     resourceType: {
       type: String,
-      enum: ["image", "video"],
+      enum: ["image", "video", "raw"],
       default: "image",
     },
     format: {
@@ -63,6 +63,9 @@ const profileSchema = new Schema(
     name: { type: String, default: "", trim: true },
     role: { type: String, default: "", trim: true },
     introduction: { type: String, default: "" },
+    // CV: either an uploaded file (cv) or an external link (cvUrl).
+    cv: { type: assetSchema, default: () => ({}) },
+    cvUrl: { type: String, default: "" },
   },
   { _id: false },
 );
@@ -133,6 +136,10 @@ const projectSchema = new Schema(
       default: [],
     },
     projectUrl: { type: String, default: "" },
+    summary: { type: String, default: "" },
+    client: { type: String, default: "" },
+    role: { type: String, default: "" },
+    tools: { type: String, default: "" },
     featured: { type: Boolean, default: false },
     order: { type: Number, default: 0 },
   },
@@ -156,6 +163,14 @@ const filmSchema = new Schema(
     poster: {
       type: assetSchema,
       default: () => ({}),
+    },
+    summary: { type: String, default: "" },
+    duration: { type: String, default: "" },
+    tools: { type: String, default: "" },
+    watchUrl: { type: String, default: "" },
+    gallery: {
+      type: [assetSchema],
+      default: [],
     },
     order: { type: Number, default: 0 },
   },

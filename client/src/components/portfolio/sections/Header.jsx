@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Socials } from "../EditorialParts";
+import { socialCount } from "../platforms";
 
 export default function Header({ edit, visible, contact, id, preview, order, home = "" }) {
   const [open, setOpen] = useState(false);
@@ -14,7 +15,7 @@ export default function Header({ edit, visible, contact, id, preview, order, hom
   ];
   return (
     <div className="ep-header-slot">
-    <header className={"ep-header" + (open ? " ep-menu-open" : "")}>
+    <header className={"ep-header" + (open ? " ep-menu-open" : "")} style={{ "--n": Math.max(1, socialCount(contact, true)) }}>
       <a data-edit="editorial:mark" className="ep-mark" href={home + "#" + id("top")} onClick={() => setOpen(false)}>
         {edit.mark}
       </a>

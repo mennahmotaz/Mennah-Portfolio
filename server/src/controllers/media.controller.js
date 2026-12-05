@@ -11,6 +11,9 @@ import PortfolioRevision from "../models/portfolioRevision.js";
 import Portfolio from "../models/portfolio.js";
 
 const MEDIA_FOLDER = "mennah-portfolio";
+const RESOURCE_TYPES = ["image", "video", "raw"];
+// Raw files keep their extension inside the public id, so the CV link ends in .pdf.
+const RAW_EXTENSIONS = ["pdf", "doc", "docx"];
 
 /* =========================================
    RECURSIVE ASSET REFERENCE CHECK
@@ -55,10 +58,18 @@ export const createUploadSignature = async (req, res) => {
 
   const { resourceType } = req.body;
 
-  if (!["image", "video"].includes(resourceType)) {
+  if (!RESOURCE_TYPES.includes(resourceType)) {
     return res.status(400).json({
       success: false,
-      message: "Only image and video uploads are allowed",
+      message: "Only image, video and document (PDF) uploads are allowed",
+    });
+  }
+
+  const extension = typeof req.body.extension === "string" ? req.body.extension.toLowerCase() : "pdf";
+  if (resourceType === "raw" && !RAW_EXTENSIONS.includes(extension)) {
+    return res.status(400).json({
+      success: false,
+      message: "Documents must be PDF, DOC or DOCX files",
     });
   }
 
@@ -68,7 +79,7 @@ export const createUploadSignature = async (req, res) => {
     return res.status(400).json({message:"Invalid upload session"});
   }
   const expiresAt = new Date(Date.now() + 7 * 86400000);
-  const publicId = previous ?? `${MEDIA_FOLDER}/${randomUUID()}`;
+  const publicId = previous ?? `${MEDIA_FOLDER}/${randomUUID()}${resourceType === "raw" ? "." + extension : ""}`;
   if (previous) {
     const pending = await Media.findOneAndUpdate({publicId,resourceType,createdBy:req.admin.id,status:"pending",expiresAt:{$gt:new Date()}},{$set:{expiresAt}});
     if (!pending) return res.status(404).json({message:"Upload session expired"});
@@ -123,7 +134,7 @@ async function finishUpload(req, res, recover) {
     typeof publicId !== "string" ||
     !publicId.startsWith(`${MEDIA_FOLDER}/`) ||
     (!recover && (typeof signature !== "string" || !Number.isSafeInteger(versionNumber) || versionNumber <= 0)) ||
-    !["image", "video"].includes(resourceType)
+    !RESOURCE_TYPES.includes(resourceType)
   ) {
     return res.status(400).json({
       success: false,
@@ -265,8 +276,12 @@ export const getMediaLibrary = async (req, res) => {
     status: "ready",
   };
 
-  if (["image", "video"].includes(req.query.type)) {
-    filter.resourceType = req.query.type;
+  const type = RESOURCE_TYPES.includes(req.query.type) ? req.query.type : null;
+  if (type) {
+    filter.resourceType = type;
+  } else {
+    // Documents (the CV) never appear in the image / video library.
+    filter.resourceType = { $in: ["image", "video"] };
   }
 
   const [media, total] = await Promise.all([
@@ -282,7 +297,7 @@ export const getMediaLibrary = async (req, res) => {
   return res.status(200).json({
     success: true,
     media,
-    studioMedia: page === 1 && filter.resourceType !== "video" ? studioMedia : [],
+    studioMedia: page === 1 && type !== "video" && type !== "raw" ? studioMedia : [],
     pagination: {
       page,
       limit,

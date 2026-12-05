@@ -11,11 +11,15 @@ import {
   restoreRevision,
 } from "../controllers/portfolio.controller.js";
 
+import { downloadDraftCv } from "../controllers/cv.controller.js";
+
 const router = Router();
 
 router.use(requireAdmin);
 
 router.get("/draft", getDraft);
+
+router.get("/cv", downloadDraftCv);
 
 router.put("/editor-labels", saveEditorLabels);
 

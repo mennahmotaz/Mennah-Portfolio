@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Action, Detail, Lead, PlayIcon, Photo } from "../EditorialParts";
+import { Action, Lead, PlayIcon, Photo } from "../EditorialParts";
 
-import { imageUrl, videoUrl } from "../../../services/mediaUrl";
+import { videoUrl } from "../../../services/mediaUrl";
+import { itemPath, navigate } from "../../../router";
 import "./Films.css";
 
 function FilmStill({item}) {
@@ -9,7 +10,7 @@ function FilmStill({item}) {
   const [previewing, setPreviewing] = useState(false);
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    const button = container.current.closest("button");
+    const button = container.current.closest("a");
     const view = button.ownerDocument.defaultView;
     const allowed = view.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
     let timer;
@@ -39,10 +40,8 @@ function FilmStill({item}) {
   </div>;
 }
 
-export default function Films({ id, items, edit }) {
+export default function Films({ id, items, edit, preview = false }) {
   const [expanded, setExpanded] = useState(false);
-  const [playing, setPlaying] = useState(null);
-  const film = items.find((item, i) => (item._id ?? i) === playing);
   return (
     <section id={id} className="ep-band ep-films film-editorial" data-spy>
       <Lead targets={["editorial:filmsLabel","editorial:filmsHeading","editorial:filmsIntro"]}
@@ -54,7 +53,7 @@ export default function Films({ id, items, edit }) {
           <Action editTarget="editorial:filmsAction"
             onClick={() => {
               if (items.length > 2) setExpanded(true);
-              else setPlaying(items[0]._id ?? 0);
+              else if (!preview) navigate(itemPath("films", items[0], 0));
             }}
           >
             {edit.filmsAction}
@@ -63,13 +62,14 @@ export default function Films({ id, items, edit }) {
       </Lead>
       <div className="ep-film-grid">
         {(expanded ? items : items.slice(0, 2)).map((item, i) => (
-          <button
+          <a
             data-edit={"films::"+i+":title"} className="ep-film"
             key={item._id ?? i}
+            href={itemPath("films", item, i)}
             aria-label={
               (item.video?.secureUrl ? edit.playLabel + " " : "") + item.title
             }
-            onClick={() => setPlaying(item._id ?? i)}
+            onClick={preview ? (e) => e.preventDefault() : undefined}
           >
             <div className="contents" data-edit={"films::"+i+":poster"}><FilmStill item={item} /></div>
             <span>
@@ -79,31 +79,10 @@ export default function Films({ id, items, edit }) {
               </small>
             </span>
             <i aria-hidden="true">{item.video?.secureUrl ? <PlayIcon /> : "↗"}</i>
-          </button>
+          </a>
         ))}
         {!items.length && <p className="ep-empty">{edit.emptyLabel}</p>}
       </div>
-      {film && (
-        <Detail
-          title={film.title}
-          closeLabel={edit.closeLabel}
-          onClose={() => setPlaying(null)}
-        >
-          {film.video?.secureUrl ? (
-            <video
-              src={videoUrl(film.video.secureUrl)}
-              poster={imageUrl(film.poster?.secureUrl) || undefined}
-              autoPlay
-              controls
-              playsInline
-            />
-          ) : (
-            <Photo asset={film.poster} />
-          )}
-          <p className="ep-meta">{[film.role, film.year].filter(Boolean).join(" • ")}</p>
-          <p>{film.description}</p>
-        </Detail>
-      )}
     </section>
   );
 }

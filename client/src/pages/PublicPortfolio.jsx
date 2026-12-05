@@ -1,14 +1,23 @@
 import Loader from "../components/Loader";
 import useTabIcon from "../hooks/useTabIcon";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { portfolioAPI } from "../services/api";
 import Homepage from "../components/portfolio/Homepage";
+import DetailPage from "../components/portfolio/DetailPage";
+import { applyScroll, parseDetailPath, useLinkInterceptor, useRoute } from "../router";
 
 export default function PublicPortfolio() {
   const [content, setContent] = useState(null);
   useTabIcon(content?.editorial?.tabIcon);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const route = useRoute();
+  useLinkInterceptor();
+
+  // After every navigation: top of a detail page, or back to where the visitor was.
+  useLayoutEffect(() => {
+    if (content) applyScroll();
+  }, [route.stamp, content]);
 
   useEffect(() => {
     portfolioAPI
@@ -44,5 +53,9 @@ export default function PublicPortfolio() {
     );
   }
 
+  const detail = parseDetailPath(route.path);
+  if (detail) {
+    return <DetailPage key={route.path} content={content} kind={detail.kind} id={detail.id} />;
+  }
   return <Homepage content={content} />;
 }

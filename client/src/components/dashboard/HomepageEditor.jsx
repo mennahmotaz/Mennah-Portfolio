@@ -50,12 +50,19 @@ export default function HomepageEditor({ content, onChange, layout, onLayoutChan
     update("serviceIcons", icons);
   }
   if (!layout) return <p>Restart the updated API and reload to load the homepage fields.</p>;
-  function renderField({ key, label, type }) {
+  function renderField({ key, label, type, options }) {
     if (type === "awards" || type === "focusItems") return <ChapterRows key={key} {...{ label, type }} rows={values[key] || []} onChange={rows => update(key, rows)} />;
     if (type === "image") return (
       <MediaPicker key={key} label={label} value={values[key]}
         onSelect={asset => update(key, asset || {})} />
     );
+    if (type === "select") {
+      return <label key={key}>{label}
+        <select className={fieldClass} value={values[key] ?? options?.[0]} onChange={e => update(key, e.target.value)}>
+          {options.map(option => <option key={option} value={option}>{option}</option>)}
+        </select>
+      </label>;
+    }
     if (type === "list") {
       const rows = values[key] || [];
       return <fieldset key={key} className="space-y-2">

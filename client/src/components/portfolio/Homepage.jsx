@@ -116,10 +116,10 @@ export default function Homepage({ content, preview = false }) {
 
   const order = sectionOrder(content.sectionOrder);
   const render = {
-    hero: <div className="ep-mast"><Hero {...{profile,edit,id}} showWork={visible("projects")}/></div>,
+    hero: <div className="ep-mast"><Hero {...{profile,edit,id,preview}} ready={!intro} showWork={visible("projects")}/></div>,
     about: <About id={id("about")} {...{about,edit}}/>,
-    projects: <Portfolio id={id("projects")} items={content.projects} edit={edit}/>,
-    films: <Films id={id("films")} items={content.films} edit={edit}/>,
+    projects: <Portfolio id={id("projects")} items={content.projects} edit={edit} preview={preview}/>,
+    films: <Films id={id("films")} items={content.films} edit={edit} preview={preview}/>,
     education: <Education {...{edit,visible,id}}/>,
     achievements: <Achievements {...{edit,visible,id}}/>,
     contact: <Footer id={id("contact")} {...{contact,edit}}/>,

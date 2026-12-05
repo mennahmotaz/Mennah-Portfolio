@@ -43,20 +43,21 @@ export function Photo({ asset, eager = false, className = "", editTarget }) {
     />
   ) : null;
 }
-export function Action({ children, href, onClick, editTarget }) {
+export function Action({ children, href, onClick, editTarget, icon, className = "", ...rest }) {
   if (!children) return null;
   const inner = (
     <>
       <span>{children}</span>
-      <i aria-hidden="true"><Arrow /></i>
+      <i aria-hidden="true">{icon ? <Icon name={icon} /> : <Arrow />}</i>
     </>
   );
+  const classes = ("ep-action " + className).trim();
   return href ? (
-    <a data-edit={editTarget} className="ep-action" href={href}>
+    <a data-edit={editTarget} className={classes} href={href} {...rest}>
       {inner}
     </a>
   ) : (
-    <button data-edit={editTarget} className="ep-action" onClick={onClick}>
+    <button data-edit={editTarget} className={classes} onClick={onClick} {...rest}>
       {inner}
     </button>
   );

@@ -21,7 +21,7 @@ const mediaSchema = new mongoose.Schema(
 
     resourceType: {
       type: String,
-      enum: ["image", "video"],
+      enum: ["image", "video", "raw"],
       required: true,
     },
 

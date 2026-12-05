@@ -4,6 +4,7 @@ import SocialEditor from "./SocialEditor";
 import HomepageEditor from "./HomepageEditor";
 import MediaPicker from "./MediaPicker";
 import ProjectMediaEditor from "./ProjectMediaEditor";
+import CvEditor from "./CvEditor";
 
 function Field({
   label,
@@ -16,6 +17,7 @@ function Field({
   choices,
   mediaType,
   cover,
+  poster,
   onChangeMedia,
 }) {
   if (mediaType === "projectMedia") {
@@ -24,6 +26,20 @@ function Field({
         cover={cover}
         gallery={value}
         onChange={onChangeMedia}
+      />
+    );
+  }
+
+  // Films: the poster is the "cover" and the extra images are stills shown on the film page.
+  if (mediaType === "filmMedia") {
+    return (
+      <ProjectMediaEditor
+        cover={poster}
+        gallery={value}
+        coverHeading="Film poster"
+        coverHelp="Shown on the film card and as the video's first frame."
+        galleryHeading="Film stills (optional)"
+        onChange={({ cover: nextPoster, gallery }) => onChangeMedia({ poster: nextPoster, gallery })}
       />
     );
   }
@@ -166,6 +182,7 @@ function ListEditor({
                   choices={field.choices}
                   mediaType={field.mediaType}
                   cover={item.cover}
+                  poster={item.poster}
                   onChangeMedia={(value) => onUpdateMedia(index, value)}
                   onChange={(value) => onUpdate(index, field.key, value)}
                 />
@@ -309,6 +326,13 @@ export default function Editor({ onNavigate, activeTab, content, onChange, layou
           control="introduction" value={content.profile?.introduction}
           onChange={(v) => updateGroup("profile", "introduction", v)}
         />
+
+        <CvEditor
+          cv={content.profile?.cv}
+          cvUrl={content.profile?.cvUrl}
+          onChange={({ cv, cvUrl }) =>
+            onChange({ ...content, profile: { ...content.profile, cv, cvUrl } })}
+        />
       </div>
     );
   }
@@ -342,7 +366,16 @@ export default function Editor({ onNavigate, activeTab, content, onChange, layou
         { key: "title", label: "Project Title" },
         { key: "category", label: "Category", choices: content.editorial.categories },
         { key: "year", label: "Year" },
+        { key: "client", label: "Client" },
+        { key: "role", label: "Your role in the project" },
+        { key: "tools", label: "Tools / software", placeholder: "Photoshop, Illustrator, Figma" },
         { key: "projectUrl", label: "Project URL", type: "url" },
+        {
+          key: "summary",
+          label: "Short summary (shown under the title)",
+          multiline: true,
+          full: true,
+        },
         {
           key: "gallery",
           label: "Project Images",
@@ -360,6 +393,10 @@ export default function Editor({ onNavigate, activeTab, content, onChange, layou
         title: "",
         category: "",
         description: "",
+        summary: "",
+        client: "",
+        role: "",
+        tools: "",
         year: "",
         cover: {
           publicId: "",
@@ -386,6 +423,15 @@ export default function Editor({ onNavigate, activeTab, content, onChange, layou
         { key: "title", label: "Film Title" },
         { key: "role", label: "Your Role" },
         { key: "year", label: "Year" },
+        { key: "duration", label: "Duration", placeholder: "4 min" },
+        { key: "tools", label: "Tools / software", placeholder: "Premiere Pro, DaVinci Resolve" },
+        { key: "watchUrl", label: "External watch link (YouTube, Vimeo…)", type: "url" },
+        {
+          key: "summary",
+          label: "Short summary (shown under the title)",
+          multiline: true,
+          full: true,
+        },
         {
           key: "video",
           label: "Film Video",
@@ -393,9 +439,9 @@ export default function Editor({ onNavigate, activeTab, content, onChange, layou
           full: true,
         },
         {
-          key: "poster",
-          label: "Film Poster",
-          mediaType: "image",
+          key: "gallery",
+          label: "Film Poster & Stills",
+          mediaType: "filmMedia",
           full: true,
         },
         {
@@ -409,6 +455,11 @@ export default function Editor({ onNavigate, activeTab, content, onChange, layou
         title: "",
         role: "",
         description: "",
+        summary: "",
+        duration: "",
+        tools: "",
+        watchUrl: "",
+        gallery: [],
         year: "",
         video: {
           publicId: "",

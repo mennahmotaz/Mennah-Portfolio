@@ -23,8 +23,8 @@ const topics = [
     "profile",
     "الاسم والمقدمة وسكشن About",
     "Profile, introduction and About",
-    "من Profile غيّر الاسم والوظيفة والجملة اللي في أول الصفحة. افتح About عشان تعدّل عنوان النبذة ووصفها.",
-    "Use Profile for the opening name, role and introduction. Open About to edit the biography heading and paragraph.",
+    "من Profile غيّر الاسم والوظيفة والجملة اللي في أول الصفحة، وتحتهم هتلاقي كارت CV / Resume. افتح About عشان تعدّل عنوان النبذة ووصفها.",
+    "Use Profile for the opening name, role and introduction; the CV / Resume card sits right below them. Open About to edit the biography heading and paragraph.",
     "صورة الغلاف والبورتريه هتلاقيهم في Homepage layout تحت Homepage imagery. الخدمات بتاعة What I Do موجودة في Categories & services. راجع النتيجة في المعاينة قبل الحفظ.",
     "Choose the hero photograph and portrait under Homepage layout → Homepage imagery. Edit What I Do under Categories & services, then review the result on the phone.",
   ],
@@ -34,17 +34,47 @@ const topics = [
     "Projects and category filters",
     "من Homepage layout افتح Categories & services واعمل التصنيفات اللي محتاجها. بعد كده افتح Projects، ضيف مشروع واكتب عنوانه واختار تصنيفه وحط السنة والوصف.",
     "Create filter names under Homepage layout → Categories & services. Open Projects, add a project, enter its title, select its category and fill in the year and description.",
-    "اختار غلاف للكارت وصور للـ Gallery. لو فيه صفحة خارجية حط لينك المشروع كامل. جرّب الفلتر وافتح الكارت في وضع التفاعل عشان تراجع التفاصيل والصور.",
-    "Pick a cover and gallery images. Add a full external project URL if available. In interactive preview, select its category and open the card to check the gallery.",
+    "اختار غلاف للكارت وصور للـ Gallery. كمان اكتب Short summary وClient وYour role وTools، ولو فيه صفحة خارجية حط لينك المشروع كامل. كل ده بيظهر في صفحة المشروع المستقلة. في المعاينة الكارت مبيفتحش الصفحة، افتح الموقع المنشور عشان تجرّبها.",
+    "Pick a cover and gallery images. Also fill in Short summary, Client, Your role and Tools, plus a full external project URL if available. All of it appears on the project’s own page. In the phone preview cards do not open the page; open the published site to try it.",
   ],
   [
     "films",
     "الأفلام والبوسترات",
     "Film cards and playback",
-    "افتح Films وضيف فيلم. اكتب الاسم ودورك والسنة والوصف. اختار صورة للبوستر وفيديو للتشغيل من المكتبة.",
-    "In Films, add a film and enter its title, your role, year and description. Choose a poster image and the video from the library.",
-    "جرّب زرار التشغيل. لو حاطط بوستر بس، الكارت هيفتح الصورة والتفاصيل. عنوان السكشن ونص الزرار بيتغيّروا من Homepage layout تحت Films.",
-    "Try the play action. A poster-only card opens its image and details. Edit the section heading and button text under Homepage layout → Films.",
+    "افتح Films وضيف فيلم. اكتب الاسم ودورك والسنة والوصف. اختار فيديو للتشغيل من المكتبة، وفي Film Poster & Stills اختار البوستر ولقطات إضافية لو حابب. اكتب كمان Duration وTools وShort summary ولينك مشاهدة خارجي لو عندك.",
+    "In Films, add a film and enter its title, your role, year and description. Choose the video from the library, then the poster and optional stills under Film Poster & Stills. Also add Duration, Tools, a short summary and an external watch link if you have one.",
+    "الكارت بيفتح صفحة الفيلم المستقلة فيها المشغّل الكبير والتفاصيل. لو حاطط بوستر بس، الصفحة بتعرض الصورة. عنوان السكشن ونص الزرار بيتغيّروا من Homepage layout تحت Films.",
+    "A card opens the film’s own page with a large player and its details. A poster-only film shows the image instead. Edit the section heading and button text under Homepage layout → Films.",
+  ],
+  [
+    "detail",
+    "صفحات المشاريع والأفلام",
+    "Project and film pages",
+    "لما الزائر يدوس على كارت مشروع أو فيلم بتفتح صفحة مستقلة برابط خاص بيها تقدر تبعته لأي حد. فيها العنوان، الملخص، بيانات (السنة، التصنيف، العميل، الدور، الأدوات، المدة)، الوصف، معرض الصور، وزرار Next وPrevious. أي بيان تسيبه فاضي مبيظهرش.",
+    "Clicking a project or film card opens its own page with a shareable link. It shows the title, summary, details (year, category, client, role, tools, duration), description, gallery and Next / Previous buttons. Any detail left empty is simply not shown.",
+    "نصوص الصفحات دي (Back، Gallery، Client، Next project وغيرها) بتتغيّر من Homepage layout تحت Project & film pages. بعد ما تنشر افتح كارت من الموقع الحقيقي وراجع الصفحة. زرار Back بيرجّع الزائر لنفس مكانه.",
+    "Edit the labels on these pages (Back, Gallery, Client, Next project…) under Homepage layout → Project & film pages. After publishing, open a card on the live site to check the page. The Back button returns visitors to where they were.",
+    "editorial",
+  ],
+  [
+    "cv",
+    "زرار تحميل الـ CV",
+    "The Download CV button",
+    "افتح Profile ونزّل لتحت لحد كارت CV / Resume. دوس Upload CV (PDF) واختار الملف، وبعد الرفع بيتحدد لوحده. أو الصق لينك (Drive مثلاً) في الخانة اللي تحتها، وده بيتستخدم لو مفيش ملف مرفوع.",
+    "Open Profile and scroll to the CV / Resume card. Choose Upload CV (PDF) and pick the file; it is selected automatically once uploaded. Or paste a link (for example Google Drive) in the field below; it is used only when no file is uploaded.",
+    "زرار Download CV بيظهر في الهيرو جنب زرار Explore. الملف المرفوع بينزل مباشرة، واللينك بيفتح في تاب جديد. Test download بيجرّب المسودة قبل النشر. كل الملفات القديمة في Previously uploaded والاسم والزرار نفسه من Homepage layout تحت Hero & about. احفظ وانشر عشان يظهر للزوار.",
+    "The Download CV button appears in the hero beside Explore. An uploaded file downloads directly, while a link opens in a new tab. Test download checks the draft before publishing. Older files are under Previously uploaded, and the button label is under Homepage layout → Hero & about. Save and publish to show it to visitors.",
+    "profile",
+  ],
+  [
+    "typing",
+    "أنيميشن الكتابة والناف بار",
+    "Typing animation and the navbar",
+    "الاسم والمسميات والجملة اللي في أول صفحة بتتكتب حرف حرف كأن حد بيكتبها. من Homepage layout تحت Hero & about تقدر تقفلها (Typing animation = off) أو تغيّر السرعة (slow / normal / fast). الزائر لو عمل scroll أو داس أي مفتاح بتكمل فورًا.",
+    "The name, roles and introduction in the opening section type themselves letter by letter. Under Homepage layout → Hero & about you can turn it off (Typing animation = off) or change the speed (slow / normal / fast). If a visitor scrolls or presses a key it finishes instantly.",
+    "الأنيميشن بتشتغل مرة واحدة لما الموقع يفتح، ومبتشتغلش في معاينة التليفون ولا لمن عنده Reduce motion. أيقونات السوشيال في الناف بار فضلت في صف واحد، ولما عددها يزيد بتصغر بدل ما تنزل تحت أو تقرّب من أسماء السكاشن.",
+    "It plays once per page load, and not in the phone preview or for visitors who prefer reduced motion. The navbar social icons stay on one row and shrink as you add more, instead of wrapping or crowding the section names.",
+    "editorial",
   ],
   [
     "process",
@@ -95,8 +125,8 @@ const topics = [
     "media",
     "رفع الصور والفيديوهات واستكمال الرفع",
     "Media uploads and recovery",
-    "افتح Media Library واختار الملفات. الحد على الباقة المجانية: 10 ميجا و25 ميجابكسل للصورة، و100 ميجا للفيديو بصيغة MP4 (H.264) أو WebM. بعد اكتماله اختار الملف من Choose Media في مكانه.",
-    "Choose files in Media Library. On the free plan: up to 10 MB and 25 megapixels per image, and 100 MB per video in MP4 (H.264) or WebM. Once uploaded, pick the asset with Choose Media in its editor.",
+    "افتح Media Library واختار الملفات. الحد على الباقة المجانية: 10 ميجا و25 ميجابكسل للصورة، و100 ميجا للفيديو بصيغة MP4 (H.264) أو WebM. ملف الـ CV (PDF) بيترفع من Profile ومش بيظهر هنا. بعد اكتماله اختار الملف من Choose Media في مكانه.",
+    "Choose files in Media Library. On the free plan: up to 10 MB and 25 megapixels per image, and 100 MB per video in MP4 (H.264) or WebM. The CV (PDF) is uploaded from Profile and does not appear here. Once uploaded, pick the asset with Choose Media in its editor.",
     "تقدر تتنقل جوّه الداشبورد والرفع شغّال. سيب التاب مفتوح. لو النت قطع، الطابور بيحاول يكمل لما يرجع. لو ظهر Retry دوس عليه. الريفريش أو قفل التاب بيمسح الطابور. لو الحذف اترفض، راجع استخدام الملف في المسودة والمنشور والنسخ المحفوظة.",
     "Keep the tab open while working elsewhere in the dashboard. The queue retries interrupted uploads when connectivity returns. Use Retry if prompted. Reloading or closing the tab clears the queue. If deletion is blocked, check the draft, publication and retained versions for references.",
   ],
@@ -168,7 +198,7 @@ export default function Help({ onNavigate }) {
           className="rounded-xl border border-black/20 px-4 py-3"
         />
       </label>
-      {rows.map(([id, at, et, a1, e1, a2, e2]) => (
+      {rows.map(([id, at, et, a1, e1, a2, e2, target]) => (
         <details key={id} className="border-t border-stone-200 py-3">
           <summary className="cursor-pointer py-1 font-medium">
             {ar ? at : et}
@@ -177,7 +207,7 @@ export default function Help({ onNavigate }) {
             <p>{ar ? a1 : e1}</p>
             <p>{ar ? a2 : e2}</p>
             <button
-              onClick={() => onNavigate(id)}
+              onClick={() => onNavigate(target || id)}
               className="w-fit underline underline-offset-4"
             >
               {ar ? "افتح القسم" : "Open section"}

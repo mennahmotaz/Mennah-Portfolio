@@ -18,3 +18,19 @@ export function videoUrl(url) {
   if (!match || match[2] !== "video" || ["mp4", "webm"].includes(extension(url))) return url;
   return match[1] + withExtension(match[3], "mp4");
 }
+
+const RAW = /^(https:\/\/res\.cloudinary\.com\/[^/]+\/(?:raw|image)\/upload\/)(.+)$/;
+
+// File name for the downloaded CV: "Mennah Motaz" -> "Mennah_Motaz_CV".
+export function cvFileName(name = "") {
+  const clean = name.trim().replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+  return (clean ? clean + "_" : "") + "CV";
+}
+
+// Cloudinary serves a file as a download (not inside the browser's PDF viewer) with fl_attachment.
+// Anything else (a Google Drive link, for example) is returned as it is.
+export function downloadUrl(url, fileName = "CV") {
+  const match = url?.match(RAW);
+  if (!match) return url;
+  return match[1] + "fl_attachment:" + encodeURIComponent(fileName) + "/" + match[2];
+}

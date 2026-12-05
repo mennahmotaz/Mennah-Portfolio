@@ -1,13 +1,13 @@
 import { Photo, Socials } from "../EditorialParts";
 
-export default function Footer({ contact, edit, id }) {
+export default function Footer({ contact, edit, id, spy = true }) {
   // Break long headings after the second word so they sit on two balanced lines.
   const words = (contact.heading || "").split(/\s+/).filter(Boolean);
   const heading = contact.heading?.includes("\n") || words.length < 4
     ? contact.heading
     : words.slice(0, 2).join(" ") + "\n" + words.slice(2).join(" ");
   return (
-    <footer className="ep-footer" id={id} data-spy>
+    <footer className="ep-footer" id={id} data-spy={spy || undefined}>
       <Photo editTarget="editorial:footerImage" className="ep-footer-photo" asset={edit.footerImage} />
       <div className="ep-footer-main">
         <h2>{heading}</h2>
